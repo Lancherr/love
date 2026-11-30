@@ -52,6 +52,15 @@ input::placeholder{color:rgba(255,255,255,.6)}
 .chips .dot{width:36px;height:36px;border-radius:50%;padding:0;border:3px solid transparent}
 .chips .dot.on{border-color:#fff}
 .chips .acc.on{background:#ff9a9e;color:#1a0b2e}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tiles button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 8px;font-size:14px}
+.tiles span{font-size:30px}
+.wish{font-size:15px;line-height:1.45;margin-top:6px}
+#field{position:relative;height:340px;overflow:hidden;border-radius:16px;background:rgba(0,0,0,.25);touch-action:manipulation;user-select:none}
+.target{position:absolute;font-size:36px;padding:6px;cursor:pointer;animation:pop .2s}
+@keyframes pop{from{transform:scale(0)}}
+.rain{position:fixed;top:-30px;z-index:-1;pointer-events:none;opacity:.35;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(180deg)}}
 </style>
 </head>
 <body>
@@ -64,6 +73,11 @@ input::placeholder{color:rgba(255,255,255,.6)}
     <div class="sub" id="days-label"></div>
     <div class="bar"><div class="fill" id="fill"></div></div>
     <div class="small" id="next"></div>
+  </section>
+
+  <section class="card">
+    <div class="small">🔮 Предсказание дня для вас двоих</div>
+    <div class="wish" id="wish"></div>
   </section>
 
   <section class="card">
@@ -124,8 +138,16 @@ input::placeholder{color:rgba(255,255,255,.6)}
     <div class="small">Нажми на котика 🐾</div>
   </section>
 
+  <div class="tiles">
+    <button id="game-btn"><span>💘</span>Поймай сердечки</button>
+    <button id="date-btn"><span>🎲</span>Идея для свидания</button>
+    <button id="coupon-btn"><span>🎟️</span>Купон любви</button>
+    <button id="question-btn"><span>💬</span>Вопрос для двоих</button>
+  </div>
+
   <button class="primary" id="letter-btn">💌 Письмо для тебя</button>
   <button id="today-btn">✨ Почему я тебя люблю</button>
+  <button class="primary hidden" id="surprise-btn">🎁 Отправить сюрприз</button>
   <div class="row">
     <button id="settings-btn">⚙️ Котик</button>
     <button id="photo-btn">🖼️ Мой фон</button>
@@ -138,6 +160,16 @@ input::placeholder{color:rgba(255,255,255,.6)}
     <h3 id="modal-title"></h3>
     <div class="paper" id="paper"></div>
     <button class="primary" data-close>Закрыть ❤️</button>
+  </div>
+</div>
+
+<div class="modal" id="game-modal">
+  <div class="sheet">
+    <h3>💘 Поймай сердечки</h3>
+    <div class="small" id="score"></div>
+    <div id="field"></div>
+    <button class="primary" id="play">Играть</button>
+    <button data-close>Закрыть</button>
   </div>
 </div>
 
@@ -160,6 +192,7 @@ input::placeholder{color:rgba(255,255,255,.6)}
 const OUR = {
   startDate: '2026-10-29',            // день начала отношений: ГГГГ-ММ-ДД
   couple: 'Мы вместе ❤️',             // например: 'Саша ❤️ Маша'
+  botUsername: '',                    // имя твоего бота без @, например 'our_love_bot'
   catName: 'Котик',
   letter: `Привет, любимая!
 
@@ -346,6 +379,115 @@ $('settings-btn').onclick = () => $('settings-modal').classList.add('show');
 document.querySelectorAll('.modal').forEach(m => m.onclick = e => {
   if (e.target === m || e.target.hasAttribute('data-close')) m.classList.remove('show');
 });
+
+/* ---------- Сюрприз: переход в чат с ботом ---------- */
+if (OUR.botUsername) $('surprise-btn').classList.remove('hidden');
+$('surprise-btn').onclick = () => {
+  const link = `https://t.me/${OUR.botUsername}?start=surprise`;
+  buzz();
+  if (tg && tg.initData && tgAtLeast('6.1')) {
+    tg.openTelegramLink(link);
+    setTimeout(() => tg.close(), 200);
+  } else location.href = link;
+};
+
+/* ---------- Предсказание дня (у обоих одинаковое) ---------- */
+const wishes = [
+  'Сегодня хороший день, чтобы сказать «люблю» просто так 💕',
+  'Кто первым обнимет, тому сегодня повезёт 🤗',
+  'Вас ждёт повод вместе посмеяться 😄',
+  'Маленький комплимент сегодня сделает большое дело ✨',
+  'Звёзды советуют: чай, плед и вы вдвоём ☕',
+  'Сегодня стоит вспомнить ваш первый разговор 🌙',
+  'Отправьте друг другу самое милое фото 📸',
+  'День подходит, чтобы придумать общую мечту 🌈',
+  'Котик видит: кто-то из вас очень скучает 🐾'
+];
+const today = new Date();
+const dayNumber = Math.floor(Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()) / 864e5);
+$('wish').textContent = wishes[dayNumber % wishes.length];
+
+/* ---------- Свидания, купоны, вопросы ---------- */
+const dates = [
+  'Приготовить вместе что-то новое 🍝', 'Вечер фильмов: каждый выбирает по одному 🎬',
+  'Прогулка с горячими напитками ☕', 'Домашний пикник на пледе 🧺',
+  'Нарисовать портреты друг друга и сравнить 🎨', 'Составить общий плейлист 🎧',
+  'Пересмотреть старые фото и вспомнить истории 📷', 'Видеозвонок и один фильм на двоих 📱'
+];
+const coupons = [
+  'Долгие обнимашки 🤗', 'Массаж на 10 минут 💆‍♀️', 'Фильм выбираешь ты 🎬',
+  'Твоя любимая вкусняшка 🍫', 'Один каприз без вопросов 👑', '100 поцелуев 😘',
+  'Вечер только для нас, без телефонов 🌙'
+];
+const questions = [
+  'Что ты подумал(а) обо мне в самом начале?', 'Какой наш момент ты хочешь пережить снова?',
+  'Куда бы мы поехали, если можно куда угодно?', 'Что я делаю такого, от чего тебе тепло?',
+  'Какая песня напоминает тебе о нас?', 'Каким ты видишь наш идеальный выходной?',
+  'Чему ты хочешь научиться вместе?', 'Что тебя сегодня порадовало?'
+];
+$('date-btn').onclick = e => showPaper('🎲 Идея для свидания', pick('date', dates), e);
+$('coupon-btn').onclick = e => showPaper('🎟️ Твой купон', pick('coupon', coupons) + '\n\nПокажи этот экран своему человеку ❤️', e);
+$('question-btn').onclick = e => showPaper('💬 Ответьте оба', pick('question', questions), e);
+
+/* ---------- Игра ---------- */
+let gameTimer, spawnTimer;
+const best = () => Number(store.get('best_score')) || 0;
+function stopGame() {
+  clearInterval(gameTimer); clearInterval(spawnTimer);
+  $('field').textContent = '';
+  $('play').classList.remove('hidden');
+}
+function startGame() {
+  stopGame();
+  $('play').classList.add('hidden');
+  let score = 0, time = 20;
+  const show = () => $('score').textContent = `⏱ ${time} сек  •  💘 ${score}  •  рекорд ${best()}`;
+  show();
+  spawnTimer = setInterval(() => {
+    const h = document.createElement('div');
+    const broken = Math.random() < .2;
+    h.className = 'target';
+    h.textContent = broken ? '💔' : '❤️';
+    h.style.left = Math.random() * 80 + '%';
+    h.style.top = Math.random() * 82 + '%';
+    h.onpointerdown = () => {
+      score = Math.max(0, score + (broken ? -3 : 1));
+      h.remove(); show(); buzz();
+    };
+    $('field').appendChild(h);
+    setTimeout(() => h.remove(), 1100);
+  }, 520);
+  gameTimer = setInterval(() => {
+    time--; show();
+    if (time > 0) return;
+    const record = score > best();
+    if (record) store.set('best_score', String(score));
+    stopGame();
+    $('score').textContent = `Поймано: ${score} 💘 ` + (record ? 'Новый рекорд! 🏆' : `Рекорд: ${best()}`);
+    $('play').textContent = 'Ещё раз';
+  }, 1000);
+}
+$('game-btn').onclick = () => {
+  $('score').textContent = `Лови ❤️, не трогай 💔 (минус 3). Рекорд: ${best()}`;
+  $('game-modal').classList.add('show');
+};
+$('play').onclick = startGame;
+$('game-modal').addEventListener('click', e => {
+  if (e.target === $('game-modal') || e.target.hasAttribute('data-close')) stopGame();
+});
+
+/* ---------- Сердечки на фоне ---------- */
+setInterval(() => {
+  if (document.hidden) return;
+  const h = document.createElement('div');
+  h.className = 'rain';
+  h.textContent = ['❤️', '✨', '💕'][Math.floor(Math.random() * 3)];
+  h.style.left = Math.random() * 100 + '%';
+  const sec = 7 + Math.random() * 5;
+  h.style.animationDuration = sec + 's';
+  document.body.appendChild(h);
+  setTimeout(() => h.remove(), sec * 1000);
+}, 900);
 
 /* ---------- Фон ---------- */
 function setBg(url) { $('bg').style.backgroundImage = `url("${url}")`; }
