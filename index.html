@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Наша история ❤️</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+body{color:#fff;min-height:100vh;display:flex;justify-content:center;background:#1a0b2e;padding:16px 0 calc(16px + env(safe-area-inset-bottom));overflow-x:hidden}
+#bg{position:fixed;inset:0;z-index:-1;background:linear-gradient(160deg,#1a0b2e,#4a1d5e 55%,#a8476f);background-size:cover;background-position:center}
+#bg::after{content:'';position:absolute;inset:0;background:linear-gradient(rgba(10,0,20,.35),rgba(10,0,20,.65))}
+main{width:92%;max-width:400px;margin:auto;display:flex;flex-direction:column;gap:12px;animation:up .8s ease-out}
+@keyframes up{from{opacity:0;transform:translateY(30px)}}
+.card{background:rgba(255,255,255,.11);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.2);border-radius:24px;padding:18px;text-align:center;box-shadow:0 12px 30px rgba(0,0,0,.35)}
+.couple{font-size:15px;opacity:.85;font-weight:600}
+.days{font-size:68px;line-height:1.05;font-weight:900;background:linear-gradient(90deg,#ff9a9e,#fecfef);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{font-size:14px;opacity:.85}
+.bar{height:10px;background:rgba(0,0,0,.35);border-radius:5px;overflow:hidden;margin:14px 0 7px}
+.fill{height:100%;width:0;background:linear-gradient(90deg,#ff758c,#ff7eb3,#fecfef);border-radius:5px;transition:width 1.2s ease}
+.small{font-size:12px;opacity:.8}
+.name{font-size:21px;font-weight:900;color:#ffb3b8}
+.cat-area{position:relative;height:230px;display:flex;align-items:flex-end;justify-content:center}
+.cat{width:165px;height:165px;cursor:pointer;overflow:visible;filter:drop-shadow(0 12px 12px rgba(0,0,0,.35))}
+.hidden{display:none}
+.body{animation:breathe 2.8s ease-in-out infinite alternate;transform-origin:50% 100%}
+@keyframes breathe{to{transform:scale(1.03)}}
+.tail{animation:wag 2.2s ease-in-out infinite alternate;transform-origin:78px 80px}
+@keyframes wag{to{transform:rotate(14deg)}}
+.eyes{animation:blink 4.5s infinite;transform-origin:50px 42px}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+.z{fill:#fff;font:bold 12px monospace;opacity:0;animation:z 2.4s infinite}
+.z:nth-of-type(2){animation-delay:.8s}.z:nth-of-type(3){animation-delay:1.6s}
+@keyframes z{25%{opacity:1}100%{transform:translate(12px,-28px);opacity:0}}
+.bubble{position:absolute;top:0;left:50%;width:max-content;max-width:240px;transform:translate(-50%,8px);background:#fff;color:#333;padding:9px 14px;border-radius:15px;font-size:13px;font-weight:700;opacity:0;transition:.3s;pointer-events:none}
+.bubble::after{content:'';position:absolute;bottom:-7px;left:50%;margin-left:-8px;border:8px solid transparent;border-bottom:0;border-top-color:#fff}
+.bubble.show{opacity:1;transform:translate(-50%,0)}
+.heart{position:fixed;pointer-events:none;z-index:200;animation:fly 1.4s ease-out forwards}
+@keyframes fly{to{transform:translate(var(--dx),-140px) scale(1.5);opacity:0}}
+button{border:1px solid rgba(255,255,255,.3);border-radius:15px;background:rgba(255,255,255,.16);color:#fff;font-size:15px;font-weight:700;padding:14px;cursor:pointer;transition:transform .15s}
+button:active{transform:scale(.96)}
+.primary{background:linear-gradient(45deg,#ff758c,#ff7eb3);border:0}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:100;align-items:center;justify-content:center;padding:16px}
+.modal.show{display:flex}
+.sheet{width:100%;max-width:360px;max-height:90vh;overflow-y:auto;background:linear-gradient(135deg,#2b1055,#6b4f9e);border-radius:22px;padding:22px;display:flex;flex-direction:column;gap:14px;text-align:center;animation:up .3s ease-out}
+.paper{background:#fff6ee;color:#4a2530;border-radius:14px;padding:20px;white-space:pre-line;line-height:1.55;font-size:15px}
+input[type=text]{width:100%;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.1);color:#fff;font-size:16px;text-align:center;outline:none}
+input::placeholder{color:rgba(255,255,255,.6)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.chips button{padding:9px 12px;font-size:13px}
+.chips .dot{width:36px;height:36px;border-radius:50%;padding:0;border:3px solid transparent}
+.chips .dot.on{border-color:#fff}
+.chips .acc.on{background:#ff9a9e;color:#1a0b2e}
+</style>
+</head>
+<body>
+<div id="bg"></div>
+
+<main>
+  <section class="card">
+    <div class="couple" id="couple"></div>
+    <div class="days" id="days">0</div>
+    <div class="sub" id="days-label"></div>
+    <div class="bar"><div class="fill" id="fill"></div></div>
+    <div class="small" id="next"></div>
+  </section>
+
+  <section class="card">
+    <div class="name" id="name"></div>
+    <div class="cat-area">
+      <div class="bubble" id="bubble"></div>
+
+      <svg class="cat" id="awake" viewBox="0 0 100 105">
+        <defs>
+          <radialGradient id="fur" cx="30%" cy="30%" r="75%">
+            <stop offset="0" style="stop-color:var(--light)"/><stop offset="1" style="stop-color:var(--main)"/>
+          </radialGradient>
+        </defs>
+        <g class="body">
+          <path class="tail" d="M78 82Q102 74 91 45" fill="none" style="stroke:var(--main)" stroke-width="8" stroke-linecap="round"/>
+          <ellipse cx="50" cy="78" rx="33" ry="21" fill="url(#fur)"/>
+          <ellipse cx="50" cy="82" rx="19" ry="14" fill="#ffeed6"/>
+          <ellipse cx="33" cy="97" rx="12" ry="6" style="fill:var(--main)"/>
+          <ellipse cx="67" cy="97" rx="12" ry="6" style="fill:var(--main)"/>
+          <path d="M21 33L25 6L46 17ZM79 33L75 6L54 17Z" style="fill:var(--main)"/>
+          <path d="M26 24L28 12L39 18ZM74 24L72 12L61 18Z" fill="#ff9a9e"/>
+          <circle cx="50" cy="45" r="32" fill="url(#fur)"/>
+          <ellipse cx="50" cy="55" rx="18" ry="12" fill="#ffeed6"/>
+          <ellipse cx="29" cy="53" rx="5" ry="3" fill="#ff6b81" opacity=".45"/>
+          <ellipse cx="71" cy="53" rx="5" ry="3" fill="#ff6b81" opacity=".45"/>
+          <g class="eyes">
+            <circle cx="38" cy="42" r="6" fill="#1b1b1b"/><circle cx="62" cy="42" r="6" fill="#1b1b1b"/>
+            <circle cx="40" cy="40" r="2.2" fill="#fff"/><circle cx="64" cy="40" r="2.2" fill="#fff"/>
+          </g>
+          <path class="hidden" id="brows" d="M31 31L44 36M69 31L56 36" stroke="#222" stroke-width="3" stroke-linecap="round"/>
+          <path d="M47 51H53L50 55Z" fill="#ff6b81"/>
+          <path d="M50 55Q47 61 43 57M50 55Q53 61 57 57" fill="none" stroke="#333" stroke-width="1.5" stroke-linecap="round"/>
+          <path d="M16 50L32 53M15 59L32 57M84 50L68 53M85 59L68 57" stroke="#555" stroke-width="1" stroke-linecap="round"/>
+
+          <g data-acc="bow" class="hidden" fill="#ff4d6d"><path d="M50 16L36 7Q32 17 36 25ZM50 16L64 7Q68 17 64 25Z"/><circle cx="50" cy="16" r="5" fill="#ff8fa3"/></g>
+          <path data-acc="crown" class="hidden" d="M35 19L33 0L42 9L50 -4L58 9L67 0L65 19Z" fill="#ffd700" stroke="#c9a400"/>
+          <g data-acc="hat" class="hidden" fill="#26202e"><rect x="35" y="-6" width="30" height="23" rx="3"/><rect x="26" y="15" width="48" height="6" rx="3"/><rect x="35" y="10" width="30" height="5" fill="#ff758c"/></g>
+          <g data-acc="glasses" class="hidden" fill="none" stroke="#222" stroke-width="2.5"><circle cx="38" cy="42" r="10"/><circle cx="62" cy="42" r="10"/><path d="M48 42H52"/></g>
+        </g>
+      </svg>
+
+      <!-- Градиент берётся не из этого SVG, поэтому спящий кот закрашен сплошным цветом -->
+      <svg class="cat hidden" id="sleeping" viewBox="0 0 100 105">
+        <ellipse cx="50" cy="83" rx="45" ry="20" fill="#9a673f"/>
+        <ellipse cx="50" cy="80" rx="38" ry="14" fill="#4a2c15"/>
+        <g class="body">
+          <ellipse cx="55" cy="74" rx="29" ry="18" style="fill:var(--main)"/>
+          <path d="M23 65L24 49L37 60ZM40 60L52 50L52 67Z" style="fill:var(--main)"/>
+          <circle cx="37" cy="73" r="17" style="fill:var(--light)"/>
+          <path d="M27 71Q31 75 35 71M40 71Q44 75 48 71" fill="none" stroke="#333" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="37.5" cy="78" r="2" fill="#ff6b81"/>
+          <path d="M80 76Q90 90 62 90" fill="none" style="stroke:var(--main)" stroke-width="7" stroke-linecap="round"/>
+        </g>
+        <path d="M5 83Q50 112 95 83Q92 105 50 105Q8 105 5 83Z" fill="#b98155"/>
+        <text class="z" x="55" y="48">Z</text><text class="z" x="63" y="42">z</text><text class="z" x="71" y="36">z</text>
+      </svg>
+    </div>
+    <div class="small">Нажми на котика 🐾</div>
+  </section>
+
+  <button class="primary" id="letter-btn">💌 Письмо для тебя</button>
+  <button id="today-btn">✨ Почему я тебя люблю</button>
+  <div class="row">
+    <button id="settings-btn">⚙️ Котик</button>
+    <button id="photo-btn">🖼️ Мой фон</button>
+  </div>
+  <input type="file" id="file" accept="image/*" hidden>
+</main>
+
+<div class="modal" id="letter-modal">
+  <div class="sheet">
+    <h3 id="modal-title"></h3>
+    <div class="paper" id="paper"></div>
+    <button class="primary" data-close>Закрыть ❤️</button>
+  </div>
+</div>
+
+<div class="modal" id="settings-modal">
+  <div class="sheet">
+    <h3>Настройки котика</h3>
+    <input type="text" id="name-input" placeholder="Имя котика..." maxlength="15">
+    <div class="chips" id="colors"></div>
+    <div class="chips" id="accs"></div>
+    <button id="reset-bg">Вернуть общий фон</button>
+    <button class="primary" data-close>Готово</button>
+  </div>
+</div>
+
+<script>
+/* ===================================================
+   ЗАПОЛНИ ЭТО ПЕРЕД ЗАГРУЗКОЙ. Это увидите вы оба.
+   Фото для двоих: положи файл bg.jpg рядом с index.html
+   =================================================== */
+const OUR = {
+  startDate: '2026-10-29',            // день начала отношений: ГГГГ-ММ-ДД
+  couple: 'Мы вместе ❤️',             // например: 'Саша ❤️ Маша'
+  catName: 'Котик',
+  letter: `Привет, любимая!
+
+Я сделал это маленькое место только для нас.
+С тобой каждый день становится теплее.
+
+Люблю тебя ❤️`,
+  reasons: [                          // лучше замени на свои, личные
+    'За твою улыбку 😊',
+    'За то, как ты смеёшься ✨',
+    'За то, что с тобой можно быть собой 🤍',
+    'За твою доброту 🌸',
+    'За наши разговоры обо всём на свете 🌙',
+    'За то, что ты — это ты ❤️'
+  ]
+};
+
+const $ = id => document.getElementById(id);
+const tg = window.Telegram && window.Telegram.WebApp;
+const tgAtLeast = v => !!(tg && tg.isVersionAtLeast && tg.isVersionAtLeast(v));
+if (tg) { tg.ready(); tg.expand(); }
+const buzz = () => { if (tgAtLeast('6.1')) tg.HapticFeedback.impactOccurred('light'); };
+
+// localStorage иногда недоступен, поэтому оборачиваем
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } },
+  del(k) { try { localStorage.removeItem(k); } catch (e) {} }
+};
+
+/* ---------- Счётчик дней ---------- */
+function plural(n, one, few, many) {
+  const a = n % 100, b = n % 10;
+  if (a > 10 && a < 20) return many;
+  if (b === 1) return one;
+  if (b > 1 && b < 5) return few;
+  return many;
+}
+const dayWord = n => plural(n, 'день', 'дня', 'дней');
+
+function updateDays() {
+  const [y, m, d] = OUR.startDate.split('-').map(Number);
+  const now = new Date();
+  const n = Math.max(0, Math.round((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - Date.UTC(y, m - 1, d)) / 864e5));
+  const marks = [7, 30, 50, 100, 150, 200, 300, 365, 500, 730, 1000];
+  let next = marks.find(x => x > n), prev = [0, ...marks].filter(x => x <= n).pop();
+  if (!next) { prev = Math.floor(n / 365) * 365; next = prev + 365; }
+  $('days').textContent = n;
+  $('days-label').textContent = dayWord(n) + ' вместе';
+  $('fill').style.width = ((n - prev) / (next - prev) * 100) + '%';
+  const left = next - n;
+  $('next').textContent = marks.includes(n)
+    ? `🎉 Сегодня особенная дата! Дальше — ${next} ${dayWord(next)}`
+    : `До ${next}-го дня: ${left} ${dayWord(left)} 💕`;
+}
+$('couple').textContent = OUR.couple;
+updateDays();
+
+/* ---------- Котик ---------- */
+const colors = {
+  orange: ['#f49e4c', '#ffcc80'], grey: ['#888888', '#bbbbbb'], black: ['#3a3a40', '#66666f'],
+  white: ['#dedbe4', '#ffffff'], pink: ['#ff9a9e', '#ffc9d6']
+};
+const accs = { none: 'Ничего', bow: '🎀 Бантик', crown: '👑 Корона', hat: '🎩 Шляпа', glasses: '👓 Очки' };
+let config = { name: OUR.catName, color: 'orange', accessory: 'none' };
+
+function applyConfig() {
+  $('name').textContent = config.name || OUR.catName;
+  $('name-input').value = config.name === OUR.catName ? '' : config.name;
+  const [main, light] = colors[config.color] || colors.orange;
+  // переменные на :root, чтобы цвет работал у обоих котов и в градиенте
+  document.documentElement.style.setProperty('--main', main);
+  document.documentElement.style.setProperty('--light', light);
+  document.querySelectorAll('[data-acc]').forEach(el => el.classList.toggle('hidden', el.dataset.acc !== config.accessory));
+  document.querySelectorAll('.dot').forEach(b => b.classList.toggle('on', b.dataset.v === config.color));
+  document.querySelectorAll('.acc').forEach(b => b.classList.toggle('on', b.dataset.v === config.accessory));
+}
+
+let cloudTimer, touched = false;
+function save() {
+  touched = true;
+  const s = JSON.stringify(config);
+  store.set('cat_config', s);
+  clearTimeout(cloudTimer);
+  cloudTimer = setTimeout(() => { if (tgAtLeast('6.9')) tg.CloudStorage.setItem('cat_config', s); }, 400);
+}
+function load(raw) {
+  try {
+    const saved = JSON.parse(raw);
+    if (saved.accessory) saved.accessory = saved.accessory.replace('acc-', ''); // старые настройки
+    config = { ...config, ...saved };
+  } catch (e) {}
+  applyConfig();
+}
+
+function chip(box, cls, value, text, key) {
+  const b = document.createElement('button');
+  b.className = cls; b.dataset.v = value; b.textContent = text;
+  b.onclick = () => { config[key] = value; applyConfig(); save(); buzz(); };
+  $(box).appendChild(b);
+  return b;
+}
+Object.entries(colors).forEach(([k, v]) => chip('colors', 'dot', k, '', 'color').style.background = v[0]);
+Object.entries(accs).forEach(([k, v]) => chip('accs', 'acc', k, v, 'accessory'));
+
+load(store.get('cat_config'));
+if (tgAtLeast('6.9')) tg.CloudStorage.getItem('cat_config', (err, res) => { if (!err && res && !touched) load(res); });
+
+$('name-input').oninput = e => {
+  config.name = e.target.value.trim() || OUR.catName;
+  $('name').textContent = config.name;
+  save();
+};
+
+/* ---------- Фразы и сердечки ---------- */
+const phrases = {
+  day: ['Вы такая красивая пара! 😻', 'Мур! Люблю смотреть на вас ❤️', 'Вы созданы друг для друга ✨', 'Обнимаю вас обоих! 🐾', 'Не забудьте сегодня обняться 🤗', 'Мур-мур, какие вы милые 🥰'],
+  annoyed: ['Мяу! Ну кто так делает...', 'Эй! Я спал вообще-то!', 'Совесть есть? Я же сплю!', 'Мяу... дай поспать!'],
+  sweet: ['Ой, это вы! Я вас так люблю! 🥰', 'Вы тут? Тогда можно и не спать ✨', 'Увидел вас и сразу проснулся! 😻', 'Вы пришли! Я так рад! 🐾']
+};
+const last = {};
+function pick(key, list) {
+  let i;
+  do { i = Math.floor(Math.random() * list.length); } while (list.length > 1 && i === last[key]);
+  last[key] = i;
+  return list[i];
+}
+let bubbleTimer;
+function say(text) {
+  $('bubble').textContent = text;
+  $('bubble').classList.add('show');
+  clearTimeout(bubbleTimer);
+  bubbleTimer = setTimeout(() => $('bubble').classList.remove('show'), 3500);
+  buzz();
+}
+function hearts(x, y, count) {
+  for (let i = 0; i < count; i++) {
+    const h = document.createElement('div');
+    h.className = 'heart';
+    h.textContent = ['❤️', '💕', '💖'][i % 3];
+    h.style.left = x + 'px'; h.style.top = y + 'px';
+    h.style.fontSize = 14 + Math.random() * 14 + 'px';
+    h.style.setProperty('--dx', (Math.random() * 160 - 80) + 'px');
+    h.style.animationDelay = Math.random() * .3 + 's';
+    document.body.appendChild(h);
+    setTimeout(() => h.remove(), 1800);
+  }
+}
+
+const hour = new Date().getHours();
+let sleeping = hour >= 23 || hour < 7, waking = false;
+$('awake').classList.toggle('hidden', sleeping);
+$('sleeping').classList.toggle('hidden', !sleeping);
+
+$('awake').onclick = e => {
+  if (waking) return;
+  say(pick('day', phrases.day));
+  hearts(e.clientX, e.clientY, 6);
+};
+$('sleeping').onclick = () => {
+  sleeping = false; waking = true;
+  $('sleeping').classList.add('hidden');
+  $('awake').classList.remove('hidden');
+  $('brows').classList.remove('hidden');
+  say(pick('annoyed', phrases.annoyed));
+  setTimeout(() => {
+    $('brows').classList.add('hidden');
+    say(pick('sweet', phrases.sweet));
+    waking = false;
+  }, 4000);
+};
+
+/* ---------- Окна ---------- */
+function showPaper(title, text, e) {
+  $('modal-title').textContent = title;
+  $('paper').textContent = text;
+  $('letter-modal').classList.add('show');
+  hearts(e.clientX, e.clientY, 14);
+  buzz();
+}
+$('letter-btn').onclick = e => showPaper('💌 Тебе', OUR.letter, e);
+$('today-btn').onclick = e => showPaper('Я люблю тебя…', pick('reason', OUR.reasons), e);
+$('settings-btn').onclick = () => $('settings-modal').classList.add('show');
+document.querySelectorAll('.modal').forEach(m => m.onclick = e => {
+  if (e.target === m || e.target.hasAttribute('data-close')) m.classList.remove('show');
+});
+
+/* ---------- Фон ---------- */
+function setBg(url) { $('bg').style.backgroundImage = `url("${url}")`; }
+function sharedBg() {
+  $('bg').style.backgroundImage = '';
+  const img = new Image();
+  img.onload = () => { if (!store.get('love_app_bg')) setBg('bg.jpg'); };
+  img.src = 'bg.jpg';
+}
+store.get('love_app_bg') ? setBg(store.get('love_app_bg')) : sharedBg();
+
+$('photo-btn').onclick = () => $('file').click();
+$('reset-bg').onclick = () => { store.del('love_app_bg'); sharedBg(); };
+$('file').onchange = e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const url = URL.createObjectURL(file), img = new Image();
+  img.onload = () => {
+    // сжимаем, чтобы большое фото поместилось в память телефона
+    const k = Math.min(1, 1280 / Math.max(img.width, img.height));
+    const c = document.createElement('canvas');
+    c.width = img.width * k; c.height = img.height * k;
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    const data = c.toDataURL('image/jpeg', .8);
+    setBg(data);
+    if (!store.set('love_app_bg', data)) say('Фото не сохранилось 😿');
+    URL.revokeObjectURL(url);
+  };
+  img.onerror = () => say('Не получилось открыть фото 😿');
+  img.src = url;
+  e.target.value = '';
+};
+</script>
+</body>
+</html>
