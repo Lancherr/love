@@ -144,7 +144,6 @@ input::placeholder,textarea::placeholder{color:rgba(255,255,255,.55)}
     <div class="span" id="span"></div>
     <div class="bar"><div class="fill" id="fill"></div></div>
     <div class="small" id="next"></div>
-    <div class="small" id="tomorrow"></div>
   </section>
 
   <section class="card status">
@@ -334,8 +333,6 @@ input::placeholder,textarea::placeholder{color:rgba(255,255,255,.55)}
 <div class="modal" id="style-modal">
   <div class="sheet">
     <h3>Оформление для двоих</h3>
-    <div class="lbl">Название пары</div>
-    <input type="text" id="title-input" data-keep placeholder="Например: Саша ❤️ Маша" maxlength="30">
     <div class="lbl">Дата начала отношений</div>
     <input type="date" id="start-input" data-keep>
     <div class="lbl">Тема</div><div class="themes" id="themes"></div>
@@ -556,7 +553,6 @@ function applyTheme() {
     try { if (tgAtLeast('6.1')) { tg.setHeaderColor(t.c[0]); tg.setBackgroundColor(t.c[0]); } } catch (e) {}
   }
   $('couple').textContent = S.couple.title || OUR.couple;
-  if (document.activeElement !== $('title-input')) $('title-input').value = S.couple.title === OUR.couple ? '' : S.couple.title;
   if (document.activeElement !== $('start-input')) $('start-input').value = S.couple.start;
   mark('theme', S.couple.theme); mark('fx', S.couple.fx);
 }
@@ -613,7 +609,6 @@ Object.entries(FX_NAMES).forEach(([k, v]) => chip('fxs', 'fx', k, v, x => setCou
 
 $('name-input').oninput = e => { S.cat.name = e.target.value.trim(); $('name').textContent = S.cat.name || OUR.catName; };
 $('name-input').onchange = e => request('cat', { name: e.target.value.trim() });
-$('title-input').onchange = e => setCouple('title', e.target.value.trim() || OUR.couple);
 $('start-input').onchange = e => { if (e.target.value) setCouple('start', e.target.value); };
 
 /* ---------- Еда ---------- */
@@ -1014,9 +1009,6 @@ function tick() {
   const now = kyivNow();
   updateDays();
   $('wish').textContent = wishes[now.dayNumber % wishes.length];
-  // оценка по часам: в ночь перевода времени может отличаться на час
-  const left = 1440 - now.hour * 60 - now.minute;
-  $('tomorrow').textContent = `⏳ +1 день через ${Math.floor(left / 60)} ч ${left % 60} мин (по Киеву)`;
 }
 const coupons = [
   'Долгие обнимашки 🤗', 'Массаж на 10 минут 💆‍♀️', 'Фильм выбираешь ты 🎬',
