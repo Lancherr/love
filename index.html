@@ -6,25 +6,44 @@
 <title>Наша история ❤️</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
+:root{--b1:#1a0b2e;--b2:#4a1d5e;--b3:#a8476f;--a1:#ff758c;--a2:#ff7eb3;--tx:#fecfef;--on:#fff;
+--main:#f6a04d;--light:#ffd08a;--belly:#fff1dc;--stripe:#df7e2e;--tip:#fff1dc;--line:#8a5a44;
+--e1:#b4ecff;--e2:#3f86d0;--e3:#14224a;--f1:#b4ecff;--f2:#3f86d0;--f3:#14224a;--collar:#e8436b}
 *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
-body{color:#fff;min-height:100vh;display:flex;justify-content:center;background:#1a0b2e;padding:16px 0 calc(16px + env(safe-area-inset-bottom));overflow-x:hidden}
-#bg{position:fixed;inset:0;z-index:-1;background:linear-gradient(160deg,#1a0b2e,#4a1d5e 55%,#a8476f);background-size:cover;background-position:center}
-#bg::after{content:'';position:absolute;inset:0;background:linear-gradient(rgba(10,0,20,.35),rgba(10,0,20,.65))}
-main{width:92%;max-width:400px;margin:auto;display:flex;flex-direction:column;gap:12px;animation:up .8s ease-out}
-@keyframes up{from{opacity:0;transform:translateY(30px)}}
+body{color:#fff;min-height:100vh;display:flex;justify-content:center;background:var(--b1);padding:calc(16px + env(safe-area-inset-top)) 0 calc(24px + env(safe-area-inset-bottom));overflow-x:hidden}
+#bg{position:fixed;inset:0;z-index:-1;background:linear-gradient(160deg,var(--b1),var(--b2) 55%,var(--b3));background-size:cover;background-position:center;transition:background .6s}
+#bg::after{content:'';position:absolute;inset:0;background:linear-gradient(rgba(10,0,20,.3),rgba(10,0,20,.6))}
+main{width:92%;max-width:400px;margin:auto;display:flex;flex-direction:column;gap:12px;animation:up .7s ease-out}
+@keyframes up{from{opacity:0;transform:translateY(24px)}}
 .card{background:rgba(255,255,255,.11);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.2);border-radius:24px;padding:18px;text-align:center;box-shadow:0 12px 30px rgba(0,0,0,.35)}
-.couple{font-size:15px;opacity:.85;font-weight:600}
-.days{font-size:68px;line-height:1.05;font-weight:900;background:linear-gradient(90deg,#ff9a9e,#fecfef);-webkit-background-clip:text;background-clip:text;color:transparent}
-.sub{font-size:14px;opacity:.85}
+.couple{font-size:15px;opacity:.9;font-weight:700}
+.days{font-size:68px;line-height:1.05;font-weight:900;background:linear-gradient(90deg,var(--a1),var(--tx));-webkit-background-clip:text;background-clip:text;color:transparent;cursor:pointer}
+.sub{font-size:14px;opacity:.9}
+.span{font-size:13px;opacity:.7;margin-top:2px}
 .bar{height:10px;background:rgba(0,0,0,.35);border-radius:5px;overflow:hidden;margin:14px 0 7px}
-.fill{height:100%;width:0;background:linear-gradient(90deg,#ff758c,#ff7eb3,#fecfef);border-radius:5px;transition:width 1.2s ease}
+.fill{height:100%;width:0;background:linear-gradient(90deg,var(--a1),var(--a2),var(--tx));border-radius:5px;transition:width 1.2s ease}
 .small{font-size:12px;opacity:.8}
-.name{font-size:21px;font-weight:900;color:#ffb3b8}
-.cat-area{position:relative;height:285px;display:flex;align-items:flex-end;justify-content:center}
-.cat{width:210px;height:218px;cursor:pointer;overflow:visible;filter:drop-shadow(0 12px 12px rgba(0,0,0,.35))}
+.name{font-size:21px;font-weight:900;color:var(--tx)}
 .hidden{display:none!important}
+
+/* настроение двоих */
+.status{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px}
+.who{display:flex;flex-direction:column;align-items:center;gap:3px;padding:12px 8px;border-radius:18px;background:rgba(0,0,0,.2);border:1px solid rgba(255,255,255,.14);cursor:pointer;min-width:0}
+.who:active{transform:scale(.97)}
+.who .mood{font-size:34px;line-height:1.1}
+.who .nm{font-size:14px;font-weight:800;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.who .tx{font-size:12px;opacity:.8;line-height:1.3;word-break:break-word}
+.banner{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:13px;font-size:15px;background:linear-gradient(45deg,var(--a1),var(--a2));color:var(--on);border:0;animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.025)}}
+.wish{font-size:15px;line-height:1.45;margin-top:6px}
+
+/* котик */
+.cat-area{position:relative;height:285px;display:flex;align-items:flex-end;justify-content:center}
+.cat{width:210px;height:218px;cursor:pointer;overflow:visible;filter:drop-shadow(0 14px 12px rgba(0,0,0,.38))}
 .body{animation:breathe 2.8s ease-in-out infinite alternate;transform-origin:50% 100%}
 @keyframes breathe{to{transform:scale(1.03)}}
+.purr .body{animation:purr .1s linear infinite alternate}
+@keyframes purr{to{transform:translateY(-.9px) scale(1.012)}}
 .tail{animation:wag 2.2s ease-in-out infinite alternate;transform-origin:84px 108px}
 @keyframes wag{to{transform:rotate(11deg)}}
 .head{animation:tilt 6s ease-in-out infinite;transform-origin:60px 82px}
@@ -32,57 +51,105 @@ main{width:92%;max-width:400px;margin:auto;display:flex;flex-direction:column;ga
 .ear{animation:ear 5s infinite;transform-origin:38px 34px}
 .ear.right{transform-origin:82px 34px;animation-delay:2.2s}
 @keyframes ear{0%,90%,100%{transform:rotate(0)}93%{transform:rotate(-8deg)}96%{transform:rotate(3deg)}}
+.halo{animation:floaty 2.4s ease-in-out infinite alternate}
+@keyframes floaty{to{transform:translateY(-3px)}}
 #pupils{transition:transform .2s}
 .jump{animation:jump .55s ease}
 @keyframes jump{35%{transform:translateY(-18px) scale(1.04)}70%{transform:translateY(2px) scale(1.02,.97)}}
-.wide{width:100%;margin:10px 0 8px}
 .eyes{animation:blink 4.5s infinite;transform-origin:60px 57px}
 @keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
 .z{fill:#fff;font:bold 12px monospace;opacity:0;animation:z 2.4s infinite}
 .z:nth-of-type(2){animation-delay:.8s}.z:nth-of-type(3){animation-delay:1.6s}
 @keyframes z{25%{opacity:1}100%{transform:translate(12px,-28px);opacity:0}}
-.bubble{position:absolute;top:0;left:50%;width:max-content;max-width:240px;transform:translate(-50%,8px);background:#fff;color:#333;padding:9px 14px;border-radius:15px;font-size:13px;font-weight:700;opacity:0;transition:.3s;pointer-events:none}
+.bubble{position:absolute;top:0;left:50%;width:max-content;max-width:240px;transform:translate(-50%,8px);background:#fff;color:#333;padding:9px 14px;border-radius:15px;font-size:13px;font-weight:700;opacity:0;transition:.3s;pointer-events:none;z-index:5}
 .bubble::after{content:'';position:absolute;bottom:-7px;left:50%;margin-left:-8px;border:8px solid transparent;border-bottom:0;border-top-color:#fff}
 .bubble.show{opacity:1;transform:translate(-50%,0)}
 .heart{position:fixed;pointer-events:none;z-index:200;animation:fly 1.4s ease-out forwards}
 @keyframes fly{to{transform:translate(var(--dx),-140px) scale(1.5);opacity:0}}
+
+/* кнопки */
 button{border:1px solid rgba(255,255,255,.3);border-radius:15px;background:rgba(255,255,255,.16);color:#fff;font-size:15px;font-weight:700;padding:14px;cursor:pointer;transition:transform .15s}
 button:active{transform:scale(.96)}
-.primary{background:linear-gradient(45deg,#ff758c,#ff7eb3);border:0}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button:disabled{opacity:.6}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--tx);outline-offset:2px}
+.primary{background:linear-gradient(45deg,var(--a1),var(--a2));color:var(--on);border:0}
+.wide{width:100%;margin:10px 0 8px}
+.row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.row button{padding:12px 6px;font-size:13px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tiles button{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 8px;font-size:14px}
+.tiles span.i{font-size:30px}
+.badge{position:absolute;top:8px;right:10px;min-width:22px;height:22px;border-radius:11px;background:var(--a1);color:var(--on);font-size:12px;line-height:22px;padding:0 6px}
+
+/* окна */
 .modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:100;align-items:center;justify-content:center;padding:16px}
 .modal.show{display:flex}
-.sheet{width:100%;max-width:360px;max-height:90vh;overflow-y:auto;background:linear-gradient(135deg,#2b1055,#6b4f9e);border-radius:22px;padding:22px;display:flex;flex-direction:column;gap:14px;text-align:center;animation:up .3s ease-out}
+.sheet{width:100%;max-width:370px;max-height:90vh;overflow-y:auto;background:linear-gradient(135deg,var(--b1),var(--b2));border:1px solid rgba(255,255,255,.18);border-radius:22px;padding:22px;display:flex;flex-direction:column;gap:14px;text-align:center;animation:up .3s ease-out}
+.sheet h3{font-size:19px}
+.lbl{font-size:12px;opacity:.7;text-align:left;margin-bottom:-6px}
 .paper{background:#fff6ee;color:#4a2530;border-radius:14px;padding:20px;white-space:pre-line;line-height:1.55;font-size:15px}
-input[type=text]{width:100%;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.1);color:#fff;font-size:16px;text-align:center;outline:none}
-input::placeholder{color:rgba(255,255,255,.6)}
+input[type=text],input[type=date],textarea{width:100%;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.1);color:#fff;font-size:16px;text-align:center;outline:none;color-scheme:dark}
+textarea{text-align:left;resize:none;height:76px;line-height:1.4}
+input::placeholder,textarea::placeholder{color:rgba(255,255,255,.55)}
 .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 .chips button{padding:9px 12px;font-size:13px}
 .chips .dot{width:36px;height:36px;border-radius:50%;padding:0;border:3px solid transparent}
 .chips .dot.on{border-color:#fff}
-.chips .acc.on{background:#ff9a9e;color:#1a0b2e}
-.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.tiles button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 8px;font-size:14px}
-.tiles span{font-size:30px}
-.wish{font-size:15px;line-height:1.45;margin-top:6px}
+.chips button.on:not(.dot){background:var(--a1);color:var(--on);border-color:transparent}
+.chips .emo{font-size:22px;padding:6px 9px}
+.add{display:grid;grid-template-columns:1fr auto;gap:8px}
+.add button{padding:0 16px;font-size:20px}
+
+/* записки */
+#notes-list{display:flex;flex-direction:column;gap:8px;max-height:36vh;overflow-y:auto;text-align:left}
+.msg{max-width:82%;padding:9px 13px;border-radius:16px;font-size:14px;line-height:1.4;white-space:pre-wrap;word-break:break-word}
+.msg .time{font-size:10px;opacity:.6;margin-top:3px}
+.msg.mine{align-self:flex-end;background:linear-gradient(45deg,var(--a1),var(--a2));color:var(--on);border-bottom-right-radius:5px}
+.msg.theirs{align-self:flex-start;background:rgba(255,255,255,.17);border-bottom-left-radius:5px}
+
+/* списки */
+.list{display:flex;flex-direction:column;gap:8px;text-align:left;max-height:42vh;overflow-y:auto}
+.li{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.1)}
+.li .t{flex:1;font-size:14px;line-height:1.35;word-break:break-word}
+.li.done .t{opacity:.55;text-decoration:line-through}
+.li .ck{width:28px;height:28px;border-radius:50%;padding:0;font-size:15px;flex:none;background:rgba(0,0,0,.25)}
+.li.done .ck{background:var(--a1);color:var(--on);border:0}
+.li .x{background:none;border:0;padding:4px 6px;font-size:14px;opacity:.55}
+.li .em{font-size:24px;flex:none}
+.li .when{font-size:12px;opacity:.85;text-align:right;flex:none;line-height:1.3}
+.themes{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.themes button{width:46px;height:46px;border-radius:50%;padding:0;border:3px solid transparent}
+.themes button.on{border-color:#fff}
+
 #field{position:relative;height:340px;overflow:hidden;border-radius:16px;background:rgba(0,0,0,.25);touch-action:manipulation;user-select:none}
 .target{position:absolute;font-size:36px;padding:6px;cursor:pointer;animation:pop .2s}
 @keyframes pop{from{transform:scale(0)}}
-.rain{position:fixed;top:-30px;z-index:-1;pointer-events:none;opacity:.35;animation:fall linear forwards}
+.rain{position:fixed;top:-30px;z-index:-1;pointer-events:none;opacity:.4;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(180deg)}}
+.rain.side{animation-name:fall-sway}
+@keyframes fall-sway{50%{margin-left:28px}to{transform:translateY(110vh) rotate(90deg);margin-left:-20px}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important}.rain{display:none}}
 </style>
 </head>
 <body>
 <div id="bg"></div>
 
 <main>
+  <button class="card banner hidden" id="banner">💌 Тебе новая записка — открыть</button>
+
   <section class="card">
     <div class="couple" id="couple"></div>
     <div class="days" id="days">0</div>
     <div class="sub" id="days-label"></div>
+    <div class="span" id="span"></div>
     <div class="bar"><div class="fill" id="fill"></div></div>
     <div class="small" id="next"></div>
     <div class="small" id="tomorrow"></div>
+  </section>
+
+  <section class="card status">
+    <div class="who" id="me-card"><div class="mood" id="me-mood">💭</div><div class="nm" id="me-name"></div><div class="tx" id="me-text"></div></div>
+    <div class="who" id="pr-card"><div class="mood" id="pr-mood">💭</div><div class="nm" id="pr-name"></div><div class="tx" id="pr-text"></div></div>
   </section>
 
   <section class="card">
@@ -97,57 +164,89 @@ input::placeholder{color:rgba(255,255,255,.6)}
 
       <svg class="cat" id="awake" viewBox="0 0 120 125">
         <defs>
-          <radialGradient id="fur" cx="38%" cy="28%" r="80%">
-            <stop offset="0" style="stop-color:var(--light)"/><stop offset="1" style="stop-color:var(--main)"/>
-          </radialGradient>
-          <radialGradient id="iris" cx="50%" cy="80%" r="75%">
-            <stop offset="0" stop-color="#9be7ff"/><stop offset=".45" stop-color="#3f7fc4"/><stop offset="1" stop-color="#15213f"/>
-          </radialGradient>
+          <radialGradient id="fur" cx="38%" cy="28%" r="80%"><stop offset="0" style="stop-color:var(--light)"/><stop offset="1" style="stop-color:var(--main)"/></radialGradient>
+          <linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".14"/><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".24"/></linearGradient>
+          <radialGradient id="irisL" cx="50%" cy="80%" r="75%"><stop offset="0" style="stop-color:var(--e1)"/><stop offset=".45" style="stop-color:var(--e2)"/><stop offset="1" style="stop-color:var(--e3)"/></radialGradient>
+          <radialGradient id="irisR" cx="50%" cy="80%" r="75%"><stop offset="0" style="stop-color:var(--f1)"/><stop offset=".45" style="stop-color:var(--f2)"/><stop offset="1" style="stop-color:var(--f3)"/></radialGradient>
+          <linearGradient id="earIn" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff8fab"/><stop offset="1" stop-color="#ffd0dc"/></linearGradient>
+          <radialGradient id="nose" cx="40%" cy="30%" r="80%"><stop offset="0" stop-color="#ffa6bb"/><stop offset="1" stop-color="#e8587c"/></radialGradient>
+          <path id="headShape" d="M60 21C89 21 103 38 103 56L110 63L101 65L106 72L96 73C88 84 76 88 60 88S32 84 24 73L14 72L19 65L10 63L17 56C17 38 31 21 60 21Z"/>
+          <path id="bodyShape" d="M34 117C28 91 40 76 60 76S92 91 86 117Q60 123 34 117Z"/>
+          <clipPath id="headClip"><use href="#headShape"/></clipPath>
+          <clipPath id="bodyClip"><use href="#bodyShape"/></clipPath>
         </defs>
         <ellipse cx="60" cy="119" rx="38" ry="5" fill="#000" opacity=".22"/>
         <g class="body">
           <g class="tail">
             <path d="M82 108C112 112 116 84 101 74" fill="none" style="stroke:var(--main)" stroke-width="12" stroke-linecap="round"/>
             <path d="M106 80Q104 76 101 74" fill="none" style="stroke:var(--tip)" stroke-width="12" stroke-linecap="round"/>
+            <path d="M82 108C112 112 116 84 101 74" fill="none" stroke="#fff" stroke-opacity=".18" stroke-width="3" stroke-linecap="round" transform="translate(-1.500 -2.500)"/>
+            <path data-pat="tabby" d="M97 100.500L102.500 111M102.800 94.100L114 98.400M102.800 85.800L114.200 82.200" style="stroke:var(--stripe)" stroke-width="3.200" stroke-linecap="round"/>
           </g>
-          <path d="M34 117C28 91 40 76 60 76S92 91 86 117Q60 123 34 117Z" fill="url(#fur)"/>
+          <use href="#bodyShape" fill="url(#fur)"/>
+          <g clip-path="url(#bodyClip)">
+            <path data-pat="tabby" d="M36 92q8 2 12 9M84 92q-8 2-12 9M33 104q7 1 11 6M87 104q-7 1-11 6" fill="none" style="stroke:var(--stripe)" stroke-width="3.500" stroke-linecap="round"/>
+            <g data-pat="spots" style="fill:var(--stripe)" opacity=".85"><ellipse cx="78" cy="96" rx="9" ry="12"/><ellipse cx="38" cy="108" rx="6" ry="7"/></g>
+          </g>
+          <use href="#bodyShape" fill="url(#shade)"/>
           <path d="M47 87Q60 78 73 87Q76 104 68 110L64 106L60 112L56 106L52 110Q44 104 47 87Z" style="fill:var(--belly)"/>
           <g style="fill:var(--belly)"><ellipse cx="47" cy="115" rx="11" ry="7"/><ellipse cx="73" cy="115" rx="11" ry="7"/></g>
-          <path d="M43 116v4M49 116v4M71 116v4M77 116v4" stroke="#b98f86" stroke-width="1.2" stroke-linecap="round"/>
+          <g data-pat="points" style="fill:var(--stripe)" opacity=".7"><ellipse cx="47" cy="115" rx="11" ry="7"/><ellipse cx="73" cy="115" rx="11" ry="7"/></g>
+          <path d="M43 116v4M49 116v4M71 116v4M77 116v4" stroke="#b98f86" stroke-width="1.200" stroke-linecap="round"/>
+          <path d="M50 100q2-3 4 0M66 100q2-3 4 0" fill="none" stroke="#000" stroke-opacity=".08" stroke-width="1.500" stroke-linecap="round"/>
 
           <g class="head">
-            <g class="ear"><path d="M22 47Q17 12 25 9Q34 9 52 27Z" fill="url(#fur)"/><path d="M26 38Q23 19 28 17Q34 19 43 28Z" fill="#ffadbd"/></g>
-            <g class="ear right"><path d="M98 47Q103 12 95 9Q86 9 68 27Z" fill="url(#fur)"/><path d="M94 38Q97 19 92 17Q86 19 77 28Z" fill="#ffadbd"/></g>
-            <path d="M60 21C89 21 103 38 103 56L110 63L101 65L106 72L96 73C88 84 76 88 60 88S32 84 24 73L14 72L19 65L10 63L17 56C17 38 31 21 60 21Z" fill="url(#fur)"/>
-            <path d="M55 23Q56 31 58 35Q60 30 59 22ZM65 23Q64 31 62 35Q60 30 62 22ZM47 25Q48 31 52 34Q53 29 51 23ZM73 25Q72 31 68 34Q67 29 69 23Z" style="fill:var(--stripe)"/>
+            <g class="ear"><path d="M22 47Q17 12 25 9Q34 9 52 27Z" fill="url(#fur)"/><path data-pat="points" d="M22 47Q17 12 25 9Q34 9 52 27Z" style="fill:var(--stripe)" opacity=".6"/><path d="M26 38Q23 19 28 17Q34 19 43 28Z" fill="url(#earIn)"/></g>
+            <g class="ear right"><path d="M98 47Q103 12 95 9Q86 9 68 27Z" fill="url(#fur)"/><path data-pat="points" d="M98 47Q103 12 95 9Q86 9 68 27Z" style="fill:var(--stripe)" opacity=".6"/><path d="M94 38Q97 19 92 17Q86 19 77 28Z" fill="url(#earIn)"/></g>
+            <use href="#headShape" fill="url(#fur)"/>
+            <g clip-path="url(#headClip)">
+              <path data-pat="tabby" d="M55 22Q56 31 58 36Q60 30 59 22ZM65 22Q64 31 62 36Q60 30 61 22ZM46 24Q47 31 52 35Q53 29 50 22ZM74 24Q73 31 68 35Q67 29 70 22ZM12 62Q24 60 31 66M12 70Q24 67 30 72M108 62Q96 60 89 66M108 70Q96 67 90 72" fill="none" style="stroke:var(--stripe)" stroke-width="3" stroke-linecap="round"/>
+              <path data-pat="tuxedo" d="M60 20Q53 40 50 62L60 74L70 62Q67 40 60 20Z" style="fill:var(--belly)"/>
+              <g data-pat="spots" style="fill:var(--stripe)" opacity=".85"><ellipse cx="38" cy="32" rx="14" ry="9"/><ellipse cx="94" cy="62" rx="7" ry="10"/></g>
+              <ellipse data-pat="points" cx="60" cy="68" rx="25" ry="19" style="fill:var(--stripe)" opacity=".55"/>
+            </g>
+            <use href="#headShape" fill="url(#shade)"/>
             <ellipse cx="60" cy="73" rx="20" ry="13" style="fill:var(--belly)"/>
-            <ellipse cx="28" cy="70" rx="8" ry="5" fill="#ff7894" opacity=".5"/>
-            <ellipse cx="92" cy="70" rx="8" ry="5" fill="#ff7894" opacity=".5"/>
+            <ellipse cx="28" cy="70" rx="8" ry="5" fill="#ff7894" opacity=".45"/>
+            <ellipse cx="92" cy="70" rx="8" ry="5" fill="#ff7894" opacity=".45"/>
             <g id="eyes-open">
               <g class="eyes">
-                <ellipse cx="42" cy="57" rx="11" ry="12.5" fill="#fff"/><ellipse cx="78" cy="57" rx="11" ry="12.5" fill="#fff"/>
+                <ellipse cx="42" cy="57" rx="11" ry="12.500" fill="#fff"/><ellipse cx="78" cy="57" rx="11" ry="12.500" fill="#fff"/>
                 <g id="pupils">
-                  <ellipse cx="42.5" cy="58" rx="9.3" ry="10.8" fill="url(#iris)"/><ellipse cx="77.500" cy="58" rx="9.3" ry="10.8" fill="url(#iris)"/>
-                  <ellipse cx="42.5" cy="57" rx="4.8" ry="6.5" fill="#0b0d1a"/><ellipse cx="77.500" cy="57" rx="4.8" ry="6.5" fill="#0b0d1a"/>
-                  <g fill="#fff"><circle cx="46" cy="52" r="3.6"/><circle cx="81" cy="52" r="3.6"/><circle cx="39" cy="63" r="1.7"/><circle cx="74" cy="63" r="1.7"/></g>
+                  <ellipse cx="42.500" cy="58" rx="9.300" ry="10.800" fill="url(#irisL)"/><ellipse cx="77.500" cy="58" rx="9.300" ry="10.800" fill="url(#irisR)"/>
+                  <ellipse cx="42.500" cy="57" rx="4.800" ry="6.500" fill="#0b0d1a"/><ellipse cx="77.500" cy="57" rx="4.800" ry="6.500" fill="#0b0d1a"/>
+                  <g fill="#fff"><circle cx="46" cy="52" r="3.600"/><circle cx="81" cy="52" r="3.600"/><circle cx="39" cy="63" r="1.700"/><circle cx="74" cy="63" r="1.700"/></g>
                 </g>
+                <path d="M31 52Q42 41 53 52Q42 47 31 52ZM67 52Q78 41 89 52Q78 47 67 52Z" fill="#000" opacity=".16"/>
               </g>
               <path d="M31 53Q34 44 43 44Q50 45 53 51M89 53Q86 44 77 44Q70 45 67 51M31 53l-4-3M89 53l4-3" fill="none" stroke="#2b1b25" stroke-width="2" stroke-linecap="round"/>
             </g>
             <path class="hidden" id="eyes-happy" d="M32 60Q42 47 52 60M68 60Q78 47 88 60" fill="none" stroke="#2b1b25" stroke-width="3.500" stroke-linecap="round"/>
             <path class="hidden" id="brows" d="M31 40L50 46M89 40L70 46" stroke="#2b1b25" stroke-width="3" stroke-linecap="round"/>
-            <path d="M56.500 68Q60 66 63.500 68Q62 72 60 72.500Q58 72 56.500 68Z" fill="#ff6f8d"/>
-            <path d="M60 72.500Q59 78 53 75.500M60 72.500Q61 78 67 75.500" fill="none" stroke="#5a2e3c" stroke-width="1.6" stroke-linecap="round"/>
-            <path d="M32 70L9 67M32 75L11 78M88 70L111 67M88 75L109 78" style="stroke:var(--line)" stroke-width="1" stroke-linecap="round"/>
+            <path d="M56 68Q60 65.500 64 68Q62 72.500 60 73Q58 72.500 56 68Z" fill="url(#nose)"/>
+            <path id="mouth" d="M60 73Q59 78.500 53 76M60 73Q61 78.500 67 76" fill="none" stroke="#5a2e3c" stroke-width="1.600" stroke-linecap="round"/>
+            <g id="mouth-open" class="hidden"><path d="M52.500 75Q60 90 67.500 75Q60 71 52.500 75Z" fill="#6b2638"/><path d="M56.500 81Q60 87.500 63.500 81Q60 78.500 56.500 81Z" fill="#ff8aa3"/></g>
+            <g fill="#fff" opacity=".55"><circle cx="50" cy="75" r=".8"/><circle cx="48" cy="77.500" r=".8"/><circle cx="70" cy="75" r=".8"/><circle cx="72" cy="77.500" r=".8"/></g>
+            <path d="M32 70L9 66M32 75L10 78.500M88 70L111 66M88 75L110 78.500" style="stroke:var(--line)" stroke-width="1" stroke-linecap="round"/>
 
             <g data-acc="bow" class="hidden" transform="translate(87 28) rotate(22)" fill="#ff4d7d"><path d="M0 0Q-18-15-18 0T0 0Q18-15 18 0T0 0Z" stroke="#d92f60" stroke-width="1"/><circle r="5" fill="#ff91b0"/></g>
-            <g data-acc="crown" class="hidden"><path d="M42 28L39 4L51 14L60 -1L69 14L81 4L78 28Q60 22 42 28Z" fill="#ffd54a" stroke="#d6a100" stroke-width="1.500" stroke-linejoin="round"/><circle cx="60" cy="18" r="3.500" fill="#ff4d7d"/></g>
-            <g data-acc="hat" class="hidden" transform="rotate(-9 60 22)"><rect x="43" y="-5" width="34" height="29" rx="4" fill="#2d2438"/><rect x="43" y="14" width="34" height="7" fill="#ff758c"/><ellipse cx="60" cy="25" rx="29" ry="5" fill="#2d2438"/></g>
+            <g data-acc="crown" class="hidden"><path d="M42 28L39 4L51 14L60 -1L69 14L81 4L78 28Q60 22 42 28Z" fill="#ffd54a" stroke="#d6a100" stroke-width="1.500" stroke-linejoin="round"/><circle cx="60" cy="18" r="3.500" fill="#ff4d7d"/><circle cx="48" cy="21" r="2" fill="#7ad7ff"/><circle cx="72" cy="21" r="2" fill="#7ad7ff"/></g>
+            <g data-acc="hat" class="hidden" transform="rotate(-9 60 22)"><rect x="43" y="-5" width="34" height="29" rx="4" fill="#2d2438"/><rect x="43" y="14" width="34" height="7" fill="var(--a1)"/><ellipse cx="60" cy="25" rx="29" ry="5" fill="#2d2438"/></g>
             <g data-acc="glasses" class="hidden" fill="none" stroke="#6b3550" stroke-width="2.500"><circle cx="42" cy="58" r="15"/><circle cx="78" cy="58" r="15"/><path d="M57 56Q60 53 63 56"/></g>
+            <g data-acc="shades" class="hidden"><rect x="26" y="46" width="30" height="21" rx="8" fill="#17141f"/><rect x="64" y="46" width="30" height="21" rx="8" fill="#17141f"/><path d="M56 51Q60 48 64 51M26 52L14 49M94 52L106 49" fill="none" stroke="#17141f" stroke-width="2.500" stroke-linecap="round"/><path d="M31 51l9-2M69 51l9-2" stroke="#fff" stroke-opacity=".5" stroke-width="2" stroke-linecap="round"/></g>
             <g data-acc="flower" class="hidden" transform="translate(31 29)"><g fill="#fff" stroke="#ffb7cc"><circle cy="-8" r="6"/><circle cx="8" cy="-2" r="6"/><circle cx="5" cy="7" r="6"/><circle cx="-5" cy="7" r="6"/><circle cx="-8" cy="-2" r="6"/></g><circle r="5" fill="#ffd54a"/></g>
+            <g data-acc="santa" class="hidden"><path d="M29 30C30 10 48 -1 68 1C78 2 86 -2 91 6C86 9 84 18 95 30Z" fill="#e53950"/><path d="M25 29Q60 16 97 29Q97 37 90 36Q60 26 31 36Q25 37 25 29Z" fill="#fff"/><circle cx="91" cy="5" r="6.500" fill="#fff"/></g>
+            <g data-acc="headphones" class="hidden"><path d="M18 56C13 14 107 14 102 56" fill="none" stroke="#3a3347" stroke-width="5" stroke-linecap="round"/><rect x="9" y="46" width="13" height="22" rx="6" fill="var(--a1)" stroke="#3a3347" stroke-width="2"/><rect x="98" y="46" width="13" height="22" rx="6" fill="var(--a1)" stroke="#3a3347" stroke-width="2"/></g>
+            <g data-acc="halo" class="hidden"><g class="halo"><ellipse cx="60" cy="9" rx="21" ry="5.500" fill="none" stroke="#ffe27a" stroke-width="3.500"/><ellipse cx="60" cy="9" rx="21" ry="5.500" fill="none" stroke="#fff6c2" stroke-width="1" opacity=".8"/></g></g>
           </g>
-          <g id="collar"><path d="M40 85Q60 96 80 85" fill="none" stroke="#e8436b" stroke-width="4.500" stroke-linecap="round"/><path d="M60 100C48 93 52 85 57 88Q60 89 60 92Q60 89 63 88C68 85 72 93 60 100Z" fill="#ffd54a" stroke="#d6a100"/></g>
+          <g id="collar">
+            <path d="M40 85Q60 96 80 85" fill="none" style="stroke:var(--collar)" stroke-width="4.500" stroke-linecap="round"/>
+            <g data-charm="heart"><path d="M60 100C48 93 52 85 57 88Q60 89 60 92Q60 89 63 88C68 85 72 93 60 100Z" fill="#ffd54a" stroke="#d6a100"/></g>
+            <g data-charm="bell" class="hidden"><circle cx="60" cy="94" r="5.500" fill="#ffd54a" stroke="#d6a100"/><path d="M56 94h8M60 94v5" stroke="#b8860b" stroke-width="1" stroke-linecap="round"/></g>
+            <g data-charm="star" class="hidden"><path d="M60 88l2.600 5.300 5.800.8-4.200 4.100 1 5.800L60 101.200l-5.200 2.800 1-5.800-4.200-4.100 5.800-.8Z" fill="#ffd54a" stroke="#d6a100" stroke-linejoin="round"/></g>
+          </g>
           <g data-acc="scarf" class="hidden" fill="#52b7c9"><path d="M37 82Q60 98 83 82L85 91Q60 108 35 91Z"/><path d="M70 94L84 92L86 114L74 116Z" fill="#3c9db0"/></g>
+          <g data-acc="bowtie" class="hidden"><path d="M60 94L48 87L48 101ZM60 94L72 87L72 101Z" fill="#e53950" stroke="#b92a40" stroke-width="1" stroke-linejoin="round"/><circle cx="60" cy="94" r="3.500" fill="#ff8aa0"/></g>
         </g>
       </svg>
 
@@ -179,10 +278,12 @@ input::placeholder{color:rgba(255,255,255,.6)}
   </section>
 
   <div class="tiles">
-    <button id="game-btn"><span>💘</span>Поймай сердечки</button>
-    <button id="date-btn"><span>🎲</span>Идея для свидания</button>
-    <button id="coupon-btn"><span>🎟️</span>Купон любви</button>
-    <button id="question-btn"><span>💬</span>Вопрос для двоих</button>
+    <button id="game-btn"><span class="i">💘</span>Поймай сердечки</button>
+    <button id="notes-btn"><span class="i">📝</span>Записки<b class="badge hidden" id="notes-badge"></b></button>
+    <button id="bucket-btn"><span class="i">✅</span>Наши мечты</button>
+    <button id="dates-btn"><span class="i">📅</span>Важные даты</button>
+    <button id="coupon-btn"><span class="i">🎟️</span>Купон любви</button>
+    <button id="question-btn"><span class="i">💬</span>Вопрос для двоих</button>
   </div>
 
   <button class="primary" id="miss-btn">🥺 Я скучаю</button>
@@ -190,7 +291,8 @@ input::placeholder{color:rgba(255,255,255,.6)}
   <button id="today-btn">✨ Почему я тебя люблю</button>
   <button class="primary hidden" id="surprise-btn">🎁 Отправить сюрприз</button>
   <div class="row">
-    <button id="settings-btn">⚙️ Котик</button>
+    <button id="settings-btn">🐱 Котик</button>
+    <button id="style-btn">🎨 Оформление</button>
     <button id="photo-btn">🖼️ Мой фон</button>
   </div>
   <input type="file" id="file" accept="image/*" hidden>
@@ -214,26 +316,90 @@ input::placeholder{color:rgba(255,255,255,.6)}
   </div>
 </div>
 
-<div class="modal" id="settings-modal">
+<div class="modal" id="cat-modal">
   <div class="sheet">
-    <h3>Настройки котика</h3>
-    <input type="text" id="name-input" placeholder="Имя котика..." maxlength="15">
-    <div class="chips" id="colors"></div>
-    <div class="chips" id="accs"></div>
-    <button id="reset-bg">Вернуть общий фон</button>
+    <h3>Ваш котик</h3>
+    <div class="small">Всё, что вы выберете, увидите оба 🐾</div>
+    <input type="text" id="name-input" data-keep placeholder="Имя котика..." maxlength="15">
+    <div class="lbl">Окрас</div><div class="chips" id="colors"></div>
+    <div class="lbl">Узор</div><div class="chips" id="patterns"></div>
+    <div class="lbl">Глаза</div><div class="chips" id="eyes"></div>
+    <div class="lbl">Аксессуар</div><div class="chips" id="accs"></div>
+    <div class="lbl">Ошейник</div><div class="chips" id="collars"></div>
+    <div class="lbl">Подвеска</div><div class="chips" id="charms"></div>
     <button class="primary" data-close>Готово</button>
+  </div>
+</div>
+
+<div class="modal" id="style-modal">
+  <div class="sheet">
+    <h3>Оформление для двоих</h3>
+    <div class="lbl">Название пары</div>
+    <input type="text" id="title-input" data-keep placeholder="Например: Саша ❤️ Маша" maxlength="30">
+    <div class="lbl">Дата начала отношений</div>
+    <input type="date" id="start-input" data-keep>
+    <div class="lbl">Тема</div><div class="themes" id="themes"></div>
+    <div class="lbl">Что падает на фоне</div><div class="chips" id="fxs"></div>
+    <div class="lbl">Только для тебя</div>
+    <div class="chips"><button id="photo-btn2">🖼️ Свой фон</button><button id="reset-bg">Общий фон</button></div>
+    <button class="primary" data-close>Готово</button>
+  </div>
+</div>
+
+<div class="modal" id="mood-modal">
+  <div class="sheet">
+    <h3>Как ты сейчас?</h3>
+    <div class="small">Твой человек увидит это у себя</div>
+    <div class="chips" id="moods"></div>
+    <input type="text" id="mood-text" data-keep placeholder="Пара слов о настроении..." maxlength="40">
+    <div class="lbl">Как тебя называть</div>
+    <input type="text" id="nick-input" data-keep placeholder="Твоё имя или прозвище..." maxlength="15">
+    <button class="primary" id="mood-save">Сохранить</button>
+  </div>
+</div>
+
+<div class="modal" id="notes-modal">
+  <div class="sheet">
+    <h3>📝 Записки друг другу</h3>
+    <div id="notes-list"></div>
+    <textarea id="note-input" maxlength="500" placeholder="Напиши что-нибудь тёплое…"></textarea>
+    <button class="primary" id="note-send">Отправить 💌</button>
+    <button data-close>Закрыть</button>
+  </div>
+</div>
+
+<div class="modal" id="bucket-modal">
+  <div class="sheet">
+    <h3>✅ Наши мечты</h3>
+    <div class="small" id="bucket-sum"></div>
+    <div class="list" id="bucket-list"></div>
+    <div class="add"><input type="text" id="bucket-input" maxlength="80" placeholder="Что хотим сделать вместе?"><button class="primary" id="bucket-add">＋</button></div>
+    <button data-close>Закрыть</button>
+  </div>
+</div>
+
+<div class="modal" id="dates-modal">
+  <div class="sheet">
+    <h3>📅 Важные даты</h3>
+    <div class="list" id="dates-list"></div>
+    <input type="text" id="date-title" maxlength="40" placeholder="Что за событие?">
+    <input type="date" id="date-value">
+    <div class="chips" id="date-emoji"></div>
+    <button class="primary" id="date-add">Добавить</button>
+    <button data-close>Закрыть</button>
   </div>
 </div>
 
 <script>
 /* ===================================================
-   ЗАПОЛНИ ЭТО ПЕРЕД ЗАГРУЗКОЙ. Это увидите вы оба.
+   Стартовые значения. Дату, название, тему и котика
+   потом можно менять прямо в приложении: это общее для двоих.
    Фото для двоих: положи файл bg.jpg рядом с index.html
    =================================================== */
 const OUR = {
-  startDate: '2026-10-29',            // день начала отношений: ГГГГ-ММ-ДД
-  couple: 'Мы вместе ❤️',             // например: 'Саша ❤️ Маша'
-  botUsername: '',                    // имя твоего бота без @, например 'our_love_bot'
+  startDate: '2026-10-29',            // ГГГГ-ММ-ДД
+  couple: 'Мы вместе ❤️',
+  botUsername: '',                    // необязательно: имя бота подтянется само
   catName: 'Котик',
   letter: `Привет, любимая!
 
@@ -250,12 +416,20 @@ const OUR = {
     'За то, что ты — это ты ❤️'
   ]
 };
+const API = 'https://lovebot.xax10488.workers.dev/api/';
 
 const $ = id => document.getElementById(id);
 const tg = window.Telegram && window.Telegram.WebApp;
 const tgAtLeast = v => !!(tg && tg.isVersionAtLeast && tg.isVersionAtLeast(v));
 if (tg) { tg.ready(); tg.expand(); }
 const buzz = () => { if (tgAtLeast('6.1')) tg.HapticFeedback.impactOccurred('light'); };
+const success = () => { if (tgAtLeast('6.1')) tg.HapticFeedback.notificationOccurred('success'); };
+function h(tag, cls, text) {
+  const el = document.createElement(tag);
+  if (cls) el.className = cls;
+  if (text !== undefined) el.textContent = text;
+  return el;
+}
 
 // localStorage иногда недоступен, поэтому оборачиваем
 const store = {
@@ -264,7 +438,58 @@ const store = {
   del(k) { try { localStorage.removeItem(k); } catch (e) {} }
 };
 
-/* ---------- Счётчик дней ---------- */
+/* ---------- Справочники ---------- */
+// цвета: основной, светлый, грудка, полоски, кончик хвоста, усы
+const COLORS = {
+  orange: ['#f6a04d', '#ffd08a', '#fff1dc', '#df7e2e', '#fff1dc', '#8a5a44'],
+  grey: ['#8e91a3', '#c3c6d4', '#f4f4fa', '#6d7085', '#f4f4fa', '#e8e8f0'],
+  black: ['#34313d', '#625e6e', '#e9e4ee', '#1f1d26', '#e9e4ee', '#e8e8f0'],
+  white: ['#e9e3ec', '#ffffff', '#fff7fa', '#d5cbd9', '#ffffff', '#a99aab'],
+  pink: ['#f794ac', '#ffc8d6', '#fff0f4', '#e46f8e', '#fff0f4', '#a85870'],
+  lilac: ['#a992d6', '#d3c2f5', '#f6f1ff', '#8a70bd', '#f6f1ff', '#eee6ff'],
+  brown: ['#a8745a', '#d3a387', '#fbeadd', '#835540', '#fbeadd', '#f3e3d8'],
+  cream: ['#e8cfa6', '#f8e8c8', '#fffaf0', '#c9a572', '#fffaf0', '#9a7a58'],
+  mint: ['#7fd6b8', '#c0f2df', '#f1fff9', '#4fb592', '#f1fff9', '#3d7f6a'],
+  blue: ['#7aa6e6', '#b9d3fa', '#f2f7ff', '#5582c4', '#f2f7ff', '#e6efff']
+};
+const PATTERNS = { none: 'Однотонный', tabby: 'Полосатый', tuxedo: 'Смокинг', spots: 'Пятнистый', points: 'Сиамский' };
+const EYES = {
+  blue: ['#b4ecff', '#3f86d0', '#14224a'], green: ['#e0ffb0', '#4fb35d', '#12381f'],
+  amber: ['#ffe59a', '#e0963a', '#5a2f0e'], pink: ['#ffd1f0', '#d86bc0', '#4a1745']
+};
+const COLLARS = { red: '#e8436b', gold: '#f0b429', blue: '#4f8fe8', mint: '#3ec9a7', violet: '#9b6be8', black: '#2d2a35' };
+const CHARMS = { heart: '💛', bell: '🔔', star: '⭐', none: 'Без' };
+const ACCS = {
+  none: 'Ничего', bow: '🎀 Бантик', crown: '👑 Корона', hat: '🎩 Цилиндр', glasses: '👓 Очки', shades: '🕶️ Тёмные очки',
+  flower: '🌼 Цветок', santa: '🎅 Колпак', headphones: '🎧 Наушники', halo: '😇 Нимб', scarf: '🧣 Шарфик', bowtie: '🎀 Бабочка'
+};
+const THEMES = {
+  sunset: { c: ['#1a0b2e', '#4a1d5e', '#a8476f'], a: ['#ff758c', '#ff7eb3'], t: '#fecfef', o: '#fff' },
+  night: { c: ['#050816', '#0f1f4d', '#2a3f8f'], a: ['#6ea8ff', '#9d8cff'], t: '#cfe0ff', o: '#071033' },
+  sakura: { c: ['#2b0f24', '#7a2c55', '#e58aa8'], a: ['#ff8fb1', '#ffb3c8'], t: '#ffe1ea', o: '#3a0f26' },
+  ocean: { c: ['#031a2b', '#0b4a6b', '#1fa3b5'], a: ['#2fd0c2', '#5aa9ff'], t: '#d4fff8', o: '#032a2e' },
+  forest: { c: ['#071a12', '#124a33', '#4f9a6b'], a: ['#6fe39a', '#c6f36b'], t: '#e3ffe9', o: '#06210f' },
+  gold: { c: ['#1c1206', '#5c3a0e', '#d38a2c'], a: ['#ffb347', '#ffd86b'], t: '#fff0c9', o: '#2a1704' },
+  mono: { c: ['#0d0d12', '#25252f', '#555566'], a: ['#e9e9f2', '#b8b8c9'], t: '#ffffff', o: '#14141c' }
+};
+const THEME_NAMES = { sunset: 'Закат', night: 'Ночь', sakura: 'Сакура', ocean: 'Океан', forest: 'Лес', gold: 'Золото', mono: 'Графит' };
+const FX = {
+  hearts: ['❤️', '✨', '💕'], stars: ['⭐', '✨', '💫'], petals: ['🌸', '🌷', '🌺'],
+  snow: ['❄️', '❅', '✨'], butterflies: ['🦋', '✨', '🦋'], none: null
+};
+const FX_NAMES = { hearts: '❤️ Сердечки', stars: '⭐ Звёзды', petals: '🌸 Лепестки', snow: '❄️ Снег', butterflies: '🦋 Бабочки', none: 'Без эффектов' };
+const MOODS = ['🥰', '😊', '🤩', '🤗', '😴', '🥺', '😢', '😤', '🤒', '🔥'];
+const SAD = ['🥺', '😢', '😤', '🤒'];
+
+const DEF_CAT = { name: OUR.catName, color: 'orange', pattern: 'none', eyes: 'blue', accessory: 'none', collar: 'red', charm: 'heart' };
+const DEF_COUPLE = { title: OUR.couple, start: OUR.startDate, theme: 'sunset', fx: 'hearts' };
+let S = { cat: { ...DEF_CAT }, couple: { ...DEF_COUPLE }, me: {}, partner: {}, notes: [], unread: 0, bucket: [], dates: [], fed: null };
+try {
+  const cached = JSON.parse(store.get('love_state') || 'null');
+  if (cached) S = { ...S, ...cached, cat: { ...DEF_CAT, ...cached.cat }, couple: { ...DEF_COUPLE, ...cached.couple } };
+} catch (e) {}
+
+/* ---------- Время и счётчик ---------- */
 function plural(n, one, few, many) {
   const a = n % 100, b = n % 10;
   if (a > 10 && a < 20) return many;
@@ -285,9 +510,17 @@ function kyivNow() {
   p.dayNumber = Math.floor(Date.UTC(p.year, p.month - 1, p.day) / 864e5);
   return p;
 }
+const ago = t => {
+  if (!t) return '';
+  const m = Math.floor((Date.now() - t) / 6e4);
+  if (m < 1) return 'только что';
+  if (m < 60) return m + ' мин назад';
+  const hrs = Math.floor(m / 60);
+  return hrs < 24 ? hrs + ' ч назад' : Math.floor(hrs / 24) + ' дн назад';
+};
 
 function updateDays() {
-  const [y, m, d] = OUR.startDate.split('-').map(Number);
+  const [y, m, d] = S.couple.start.split('-').map(Number);
   const now = kyivNow();
   const n = Math.max(0, now.dayNumber - Date.UTC(y, m - 1, d) / 864e5);
   const marks = [7, 30, 50, 100, 150, 200, 300, 365, 500, 730, 1000];
@@ -300,51 +533,254 @@ function updateDays() {
   $('next').textContent = marks.includes(n)
     ? `🎉 Сегодня особенная дата! Дальше — ${next} ${dayWord(next)}`
     : `До ${next}-го дня: ${left} ${dayWord(left)} 💕`;
-}
-$('couple').textContent = OUR.couple;
-updateDays();
-
-/* ---------- Котик (общий для двоих) ---------- */
-const API = 'https://lovebot.xax10488.workers.dev/api/';
-// цвета: основной, светлый, грудка, полоски, кончик хвоста, усы
-const colors = {
-  orange: ['#f6a04d', '#ffd08a', '#fff1dc', '#df7e2e', '#fff1dc', '#8a5a44'],
-  grey: ['#8e91a3', '#c3c6d4', '#f4f4fa', '#6d7085', '#f4f4fa', '#e8e8f0'],
-  black: ['#34313d', '#625e6e', '#e9e4ee', '#1f1d26', '#e9e4ee', '#e8e8f0'],
-  white: ['#e9e3ec', '#ffffff', '#fff7fa', '#d5cbd9', '#ffffff', '#a99aab'],
-  pink: ['#f794ac', '#ffc8d6', '#fff0f4', '#e46f8e', '#fff0f4', '#a85870'],
-  lilac: ['#a992d6', '#d3c2f5', '#f6f1ff', '#8a70bd', '#f6f1ff', '#eee6ff'],
-  brown: ['#a8745a', '#d3a387', '#fbeadd', '#835540', '#fbeadd', '#f3e3d8']
-};
-const accs = { none: 'Ничего', bow: '🎀 Бантик', crown: '👑 Корона', hat: '🎩 Шляпа', glasses: '👓 Очки', flower: '🌼 Цветок', scarf: '🧣 Шарфик' };
-let config = { name: OUR.catName, color: 'orange', accessory: 'none' };
-
-function applyConfig() {
-  $('name').textContent = config.name || OUR.catName;
-  if (document.activeElement !== $('name-input')) $('name-input').value = config.name === OUR.catName ? '' : config.name;
-  const values = colors[config.color] || colors.orange;
-  ['--main', '--light', '--belly', '--stripe', '--tip', '--line'].forEach((v, i) => document.documentElement.style.setProperty(v, values[i]));
-  document.querySelectorAll('[data-acc]').forEach(el => el.classList.toggle('hidden', el.dataset.acc !== config.accessory));
-  $('collar').classList.toggle('hidden', config.accessory === 'scarf');
-  document.querySelectorAll('.dot').forEach(b => b.classList.toggle('on', b.dataset.v === config.color));
-  document.querySelectorAll('.acc').forEach(b => b.classList.toggle('on', b.dataset.v === config.accessory));
+  // «1 год 2 месяца 3 дня»
+  let yy = now.year - y, mm = now.month - m, dd = now.day - d;
+  if (dd < 0) { mm--; dd += new Date(Date.UTC(now.year, now.month - 1, 0)).getUTCDate(); }
+  if (mm < 0) { yy--; mm += 12; }
+  const parts = [];
+  if (yy > 0) parts.push(`${yy} ${plural(yy, 'год', 'года', 'лет')}`);
+  if (mm > 0) parts.push(`${mm} ${plural(mm, 'месяц', 'месяца', 'месяцев')}`);
+  if (yy > 0 || mm > 0) parts.push(`${Math.max(dd, 0)} ${dayWord(Math.max(dd, 0))}`);
+  $('span').textContent = parts.join(' ');
 }
 
-let fed = null;
+/* ---------- Тема и оформление ---------- */
+let lastTheme = '';
+function applyTheme() {
+  const t = THEMES[S.couple.theme] || THEMES.sunset, r = document.documentElement.style;
+  ['--b1', '--b2', '--b3'].forEach((v, i) => r.setProperty(v, t.c[i]));
+  r.setProperty('--a1', t.a[0]); r.setProperty('--a2', t.a[1]);
+  r.setProperty('--tx', t.t); r.setProperty('--on', t.o);
+  if (lastTheme !== S.couple.theme) {
+    lastTheme = S.couple.theme;
+    try { if (tgAtLeast('6.1')) { tg.setHeaderColor(t.c[0]); tg.setBackgroundColor(t.c[0]); } } catch (e) {}
+  }
+  $('couple').textContent = S.couple.title || OUR.couple;
+  if (document.activeElement !== $('title-input')) $('title-input').value = S.couple.title === OUR.couple ? '' : S.couple.title;
+  if (document.activeElement !== $('start-input')) $('start-input').value = S.couple.start;
+  mark('theme', S.couple.theme); mark('fx', S.couple.fx);
+}
+
+/* ---------- Котик ---------- */
+function applyCat() {
+  const c = S.cat, r = document.documentElement.style;
+  const col = COLORS[c.color] || COLORS.orange;
+  ['--main', '--light', '--belly', '--stripe', '--tip', '--line'].forEach((v, i) => r.setProperty(v, col[i]));
+  if (c.pattern === 'points') r.setProperty('--tip', col[3]);
+  const left = c.eyes === 'hetero' ? EYES.blue : (EYES[c.eyes] || EYES.blue);
+  const right = c.eyes === 'hetero' ? EYES.amber : left;
+  left.forEach((v, i) => r.setProperty('--e' + (i + 1), v));
+  right.forEach((v, i) => r.setProperty('--f' + (i + 1), v));
+  r.setProperty('--collar', COLLARS[c.collar] || COLLARS.red);
+  document.querySelectorAll('[data-pat]').forEach(el => el.classList.toggle('hidden', el.dataset.pat !== c.pattern));
+  document.querySelectorAll('[data-acc]').forEach(el => el.classList.toggle('hidden', el.dataset.acc !== c.accessory));
+  document.querySelectorAll('[data-charm]').forEach(el => el.classList.toggle('hidden', el.dataset.charm !== c.charm));
+  $('collar').classList.toggle('hidden', c.accessory === 'scarf' || c.accessory === 'bowtie');
+  $('name').textContent = c.name || OUR.catName;
+  if (document.activeElement !== $('name-input')) $('name-input').value = c.name === OUR.catName ? '' : (c.name || '');
+  ['color', 'pattern', 'eyes', 'accessory', 'collar', 'charm'].forEach(k => mark(k, c[k]));
+}
+function mark(group, value) {
+  document.querySelectorAll(`[data-g="${group}"]`).forEach(b => b.classList.toggle('on', b.dataset.v === value));
+}
+function chip(box, group, value, label, onPick, cls) {
+  const b = h('button', cls || '', label);
+  b.dataset.g = group; b.dataset.v = value;
+  b.onclick = () => { onPick(value); buzz(); };
+  $(box).appendChild(b);
+  return b;
+}
+function setCat(key, value) { S.cat[key] = value; applyCat(); request('cat', { [key]: value }); }
+function setCouple(key, value) { S.couple[key] = value; applyTheme(); updateDays(); request('couple', { [key]: value }); }
+
+Object.keys(COLORS).forEach(k => chip('colors', 'color', k, '', v => setCat('color', v), 'dot').style.background = COLORS[k][0]);
+Object.entries(PATTERNS).forEach(([k, v]) => chip('patterns', 'pattern', k, v, x => setCat('pattern', x)));
+Object.keys(EYES).concat('hetero').forEach(k => {
+  const b = chip('eyes', 'eyes', k, '', v => setCat('eyes', v), 'dot');
+  b.style.background = k === 'hetero'
+    ? `linear-gradient(90deg,${EYES.blue[1]} 50%,${EYES.amber[1]} 50%)`
+    : `radial-gradient(circle,${EYES[k][0]},${EYES[k][1]} 60%,${EYES[k][2]})`;
+});
+Object.entries(ACCS).forEach(([k, v]) => chip('accs', 'accessory', k, v, x => setCat('accessory', x)));
+Object.entries(COLLARS).forEach(([k, v]) => chip('collars', 'collar', k, '', x => setCat('collar', x), 'dot').style.background = v);
+Object.entries(CHARMS).forEach(([k, v]) => chip('charms', 'charm', k, v, x => setCat('charm', x)));
+Object.entries(THEMES).forEach(([k, t]) => {
+  const b = chip('themes', 'theme', k, '', v => setCouple('theme', v));
+  b.title = THEME_NAMES[k];
+  b.style.background = `linear-gradient(135deg,${t.c[1]},${t.a[0]})`;
+});
+Object.entries(FX_NAMES).forEach(([k, v]) => chip('fxs', 'fx', k, v, x => setCouple('fx', x)));
+
+$('name-input').oninput = e => { S.cat.name = e.target.value.trim(); $('name').textContent = S.cat.name || OUR.catName; };
+$('name-input').onchange = e => request('cat', { name: e.target.value.trim() });
+$('title-input').onchange = e => setCouple('title', e.target.value.trim() || OUR.couple);
+$('start-input').onchange = e => { if (e.target.value) setCouple('start', e.target.value); };
+
+/* ---------- Еда ---------- */
 function showFood() {
-  if (!fed) {
+  if (!S.fed) {
     $('food').style.width = '0%';
     $('food-text').textContent = 'Котик ждёт вкусняшку 🥺';
     return;
   }
-  const full = Math.max(0, Math.round(100 - (Date.now() - fed.at) / 864e5 * 100));
+  const full = foodLevel();
   $('food').style.width = full + '%';
-  $('food-text').textContent = `Сытость ${full}% • покормил(а) ${fed.mine ? 'ты' : 'твой человек ❤️'}`;
+  $('food-text').textContent = `Сытость ${full}% • покормил(а) ${S.fed.mine ? 'ты' : 'твой человек ❤️'}`;
 }
+const foodLevel = () => !S.fed ? 0 : Math.max(0, Math.round(100 - (Date.now() - S.fed.at) / 864e5 * 100));
 setInterval(showFood, 60000);
 
-// все запросы идут по очереди, чтобы старый ответ не перезаписал новый выбор
+/* ---------- Состояние двоих ---------- */
+function renderStatus() {
+  const me = S.me || {}, pr = S.partner || {};
+  $('me-mood').textContent = me.mood || '💭';
+  $('me-name').textContent = me.nick || 'Ты';
+  $('me-text').textContent = me.text || 'Нажми и расскажи, как ты';
+  $('pr-mood').textContent = pr.mood || '💭';
+  $('pr-name').textContent = pr.nick || 'Любимый человек';
+  $('pr-text').textContent = pr.text ? `${pr.text} · ${ago(pr.at)}` : (pr.mood ? ago(pr.at) : 'Пока ничего не рассказал(а)');
+}
+let draftMood = '';
+MOODS.forEach(m => {
+  const b = h('button', 'emo', m); b.dataset.v = m; b.dataset.g = 'mood';
+  b.onclick = () => { draftMood = m; mark('mood', m); buzz(); };
+  $('moods').appendChild(b);
+});
+$('me-card').onclick = () => {
+  draftMood = S.me.mood || '';
+  mark('mood', draftMood);
+  $('mood-text').value = S.me.text || '';
+  $('nick-input').value = S.me.nick || '';
+  openModal('mood-modal');
+};
+$('pr-card').onclick = () => openNotes();
+$('mood-save').onclick = async () => {
+  const body = { text: $('mood-text').value.trim(), nick: $('nick-input').value.trim() };
+  if (draftMood) body.mood = draftMood;
+  Object.assign(S.me, body, { at: Date.now() }); renderStatus();
+  closeModals(); success();
+  await request('profile', body);
+};
+
+/* ---------- Записки ---------- */
+function renderNotes() {
+  const box = $('notes-list');
+  box.textContent = '';
+  if (!S.notes.length) box.appendChild(h('div', 'small', 'Здесь будут ваши записки друг другу 💌'));
+  S.notes.forEach(n => {
+    const m = h('div', 'msg ' + (n.mine ? 'mine' : 'theirs'));
+    m.appendChild(h('div', '', n.text));
+    m.appendChild(h('div', 'time', ago(n.at)));
+    box.appendChild(m);
+  });
+  box.scrollTop = box.scrollHeight;
+  $('notes-badge').textContent = S.unread;
+  $('notes-badge').classList.toggle('hidden', !S.unread);
+  $('banner').classList.toggle('hidden', !S.unread);
+}
+function openNotes() {
+  openModal('notes-modal');
+  renderNotes();
+  if (S.unread) { S.unread = 0; renderNotes(); request('seen', {}); }
+}
+$('notes-btn').onclick = $('banner').onclick = openNotes;
+$('note-send').onclick = async () => {
+  const text = $('note-input').value.trim();
+  if (!text) return;
+  $('note-send').disabled = true;
+  const result = await request('note', { text });
+  if (result === 'ok') { $('note-input').value = ''; success(); S.unread = 0; renderNotes(); }
+  else if (result === '429') say('Не так быстро, подожди пару секунд 🥰');
+  $('note-send').disabled = false;
+};
+
+/* ---------- Мечты ---------- */
+function listOp(name, body) { return request('list', { name, ...body }); }
+function renderBucket() {
+  const box = $('bucket-list');
+  box.textContent = '';
+  const done = S.bucket.filter(i => i.done).length;
+  $('bucket-sum').textContent = S.bucket.length ? `Сбылось ${done} из ${S.bucket.length} 🌟` : 'Пока пусто. Добавьте первую мечту ✨';
+  S.bucket.forEach(it => {
+    const row = h('div', 'li' + (it.done ? ' done' : ''));
+    const ck = h('button', 'ck', it.done ? '✓' : '');
+    ck.onclick = () => { it.done = !it.done; renderBucket(); buzz(); listOp('bucket', { op: 'toggle', id: it.id }); };
+    const x = h('button', 'x', '✕');
+    x.onclick = () => { S.bucket = S.bucket.filter(i => i.id !== it.id); renderBucket(); listOp('bucket', { op: 'del', id: it.id }); };
+    row.append(ck, h('div', 't', it.text), x);
+    box.appendChild(row);
+  });
+}
+async function addBucket() {
+  const text = $('bucket-input').value.trim();
+  if (!text) return;
+  $('bucket-input').value = '';
+  await listOp('bucket', { op: 'add', text });
+}
+$('bucket-add').onclick = addBucket;
+$('bucket-input').onkeydown = e => { if (e.key === 'Enter') addBucket(); };
+$('bucket-btn').onclick = () => { renderBucket(); openModal('bucket-modal'); };
+
+/* ---------- Важные даты ---------- */
+function daysUntil(dateStr) {
+  const [y, m, d] = dateStr.split('-').map(Number), now = kyivNow();
+  const first = Date.UTC(y, m - 1, d) / 864e5;
+  if (first >= now.dayNumber) return first - now.dayNumber;
+  let t = Date.UTC(now.year, m - 1, d) / 864e5;
+  if (t < now.dayNumber) t = Date.UTC(now.year + 1, m - 1, d) / 864e5;
+  return t - now.dayNumber;
+}
+const DATE_EMOJI = ['⭐', '🎂', '💍', '✈️', '🎁', '🏠', '🎓', '🥂'];
+let draftEmoji = '⭐';
+DATE_EMOJI.forEach(e => {
+  const b = h('button', 'emo', e); b.dataset.v = e; b.dataset.g = 'demoji';
+  b.onclick = () => { draftEmoji = e; mark('demoji', e); };
+  $('date-emoji').appendChild(b);
+});
+mark('demoji', draftEmoji);
+function renderDates() {
+  const box = $('dates-list');
+  box.textContent = '';
+  if (!S.dates.length) box.appendChild(h('div', 'small', 'Добавьте дни рождения, годовщины и поездки: счётчик покажет, сколько осталось ⏳'));
+  S.dates.map(it => ({ it, left: daysUntil(it.date) })).sort((a, b) => a.left - b.left).forEach(({ it, left }) => {
+    const row = h('div', 'li');
+    const when = h('div', 'when', left === 0 ? 'Сегодня! 🎉' : `через ${left} ${dayWord(left)}`);
+    when.appendChild(h('div', 'small', it.date.split('-').reverse().join('.')));
+    const x = h('button', 'x', '✕');
+    x.onclick = () => { S.dates = S.dates.filter(i => i.id !== it.id); renderDates(); listOp('dates', { op: 'del', id: it.id }); };
+    row.append(h('div', 'em', it.emoji || '⭐'), h('div', 't', it.text), when, x);
+    box.appendChild(row);
+  });
+}
+$('dates-btn').onclick = () => { renderDates(); openModal('dates-modal'); };
+$('date-add').onclick = async () => {
+  const text = $('date-title').value.trim(), date = $('date-value').value;
+  if (!text || !date) { say('Впиши название и выбери дату 📅'); return; }
+  $('date-add').disabled = true;
+  const result = await listOp('dates', { op: 'add', text, date, emoji: draftEmoji });
+  if (result === 'ok') { $('date-title').value = ''; $('date-value').value = ''; success(); }
+  $('date-add').disabled = false;
+};
+
+/* ---------- Отрисовка всего ---------- */
+function renderAll() {
+  applyTheme(); applyCat(); updateDays(); renderStatus(); showFood();
+  renderNotes(); renderBucket(); renderDates();
+}
+
+/* ---------- Запросы (по очереди, чтобы старый ответ не затёр новый выбор) ---------- */
 let queue = Promise.resolve(), pending = 0, botName = OUR.botUsername;
+function applyState(d) {
+  if (d.cat) S.cat = { ...DEF_CAT, ...d.cat };
+  if (d.couple) S.couple = { ...DEF_COUPLE, ...d.couple };
+  S.me = d.me || {}; S.partner = d.partner || {};
+  S.notes = d.notes || []; S.unread = d.unread || 0;
+  S.bucket = d.bucket || []; S.dates = d.dates || []; S.fed = d.fed;
+  if (!S.cat.name) S.cat.name = OUR.catName;
+  renderAll();
+  store.set('love_state', JSON.stringify(S));
+  if ($('notes-modal').classList.contains('show') && S.unread) { S.unread = 0; request('seen', {}); }
+}
 function request(path, body) {
   pending++;
   const run = async () => {
@@ -360,18 +796,10 @@ function request(path, body) {
       const response = await fetch(API + path, options);
       if (!response.ok) throw new Error(String(response.status));
       const data = await response.json();
-      if (pending === 1) {
-        if (data.cat) {
-          config = { name: OUR.catName, color: 'orange', accessory: 'none', ...data.cat };
-          if (!config.name) config.name = OUR.catName;
-          applyConfig();
-        }
-        fed = data.fed;
-        showFood();
-      }
       botName = data.bot || botName;
       if (botName) $('surprise-btn').classList.remove('hidden');
-      $('sync').textContent = '☁️ Котик общий для вас двоих';
+      if (pending === 1) applyState(data);
+      $('sync').textContent = '☁️ Всё общее для вас двоих';
       return 'ok';
     } catch (error) {
       const reason = error.message;
@@ -386,38 +814,15 @@ function request(path, body) {
   queue = result;
   return result;
 }
-const refresh = () => { if (!document.hidden && !pending) request('state'); };
+// пока человек печатает имя или название, ответы сервера не должны их затирать
+const typing = () => { const a = document.activeElement; return a && a.hasAttribute && a.hasAttribute('data-keep'); };
+const refresh = () => { if (!document.hidden && !pending && !typing()) request('state'); };
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && document.activeElement) document.activeElement.blur();
+  else refresh();
+});
 
-let nameTimer;
-function chip(box, cls, value, text, key) {
-  const b = document.createElement('button');
-  b.className = cls; b.dataset.v = value; b.textContent = text;
-  b.onclick = () => { config[key] = value; applyConfig(); request('cat', { [key]: value }); buzz(); };
-  $(box).appendChild(b);
-  return b;
-}
-Object.entries(colors).forEach(([k, v]) => chip('colors', 'dot', k, '', 'color').style.background = v[0]);
-Object.entries(accs).forEach(([k, v]) => chip('accs', 'acc', k, v, 'accessory'));
-applyConfig();
-showFood();
-
-function saveName() {
-  if (!nameTimer) return;
-  clearTimeout(nameTimer); nameTimer = null;
-  pending--;
-  request('cat', { name: $('name-input').value.trim() });
-}
-$('name-input').oninput = e => {
-  config.name = e.target.value.trim() || OUR.catName;
-  $('name').textContent = config.name;
-  // пока печатают, ответы сервера не должны затирать имя
-  if (nameTimer) clearTimeout(nameTimer); else pending++;
-  nameTimer = setTimeout(saveName, 600);
-};
-$('name-input').onblur = saveName;
-document.addEventListener('visibilitychange', () => { if (document.hidden) saveName(); else refresh(); });
-
-/* ---------- Фразы и сердечки ---------- */
+/* ---------- Фразы, сердечки, котик ---------- */
 const phrases = {
   day: ['Вы такая красивая пара! 😻', 'Мур! Люблю смотреть на вас ❤️', 'Вы созданы друг для друга ✨', 'Обнимаю вас обоих! 🐾', 'Не забудьте сегодня обняться 🤗', 'Мур-мур, какие вы милые 🥰'],
   annoyed: ['Мяу! Ну кто так делает...', 'Эй! Я спал вообще-то!', 'Совесть есть? Я же сплю!', 'Мяу... дай поспать!'],
@@ -439,20 +844,20 @@ function say(text) {
   buzz();
 }
 function hearts(x, y, count) {
+  const set = FX[S.couple.fx] || FX.hearts;
   for (let i = 0; i < count; i++) {
-    const h = document.createElement('div');
-    h.className = 'heart';
-    h.textContent = ['❤️', '💕', '💖'][i % 3];
-    h.style.left = x + 'px'; h.style.top = y + 'px';
-    h.style.fontSize = 14 + Math.random() * 14 + 'px';
-    h.style.setProperty('--dx', (Math.random() * 160 - 80) + 'px');
-    h.style.animationDelay = Math.random() * .3 + 's';
-    document.body.appendChild(h);
-    setTimeout(() => h.remove(), 1800);
+    const el = h('div', 'heart', set[i % set.length]);
+    el.style.left = x + 'px'; el.style.top = y + 'px';
+    el.style.fontSize = 14 + Math.random() * 14 + 'px';
+    el.style.setProperty('--dx', (Math.random() * 160 - 80) + 'px');
+    el.style.animationDelay = Math.random() * .3 + 's';
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 1800);
   }
 }
+$('days').onclick = e => { hearts(e.clientX, e.clientY, 12); buzz(); };
 
-const isNight = () => { const h = kyivNow().hour; return h >= 23 || h < 7; };
+const isNight = () => { const hr = kyivNow().hour; return hr >= 23 || hr < 7; };
 let sleeping = false, waking = false, awakeUntil = 0, happyTimer;
 function setSleep(value) {
   sleeping = value;
@@ -465,6 +870,8 @@ setInterval(() => { if (!waking && Date.now() > awakeUntil) setSleep(isNight());
 function happy() {
   $('eyes-open').classList.add('hidden');
   $('eyes-happy').classList.remove('hidden');
+  $('mouth').classList.add('hidden');
+  $('mouth-open').classList.remove('hidden');
   $('awake').classList.remove('jump');
   void $('awake').getBoundingClientRect();
   $('awake').classList.add('jump');
@@ -472,15 +879,31 @@ function happy() {
   happyTimer = setTimeout(() => {
     $('eyes-open').classList.remove('hidden');
     $('eyes-happy').classList.add('hidden');
+    $('mouth').classList.remove('hidden');
+    $('mouth-open').classList.add('hidden');
     $('awake').classList.remove('jump');
   }, 1200);
+}
+let pets = [];
+function purr() {
+  $('awake').classList.add('purr');
+  say('Мур-р-р-р… 😽');
+  let n = 0;
+  const timer = setInterval(() => {
+    buzz();
+    if (++n > 6) { clearInterval(timer); $('awake').classList.remove('purr'); }
+  }, 400);
 }
 $('awake').onclick = e => {
   if (waking) return;
   awakeUntil = Date.now() + 60000;
   happy();
-  say(pick('day', phrases.day));
   hearts(e.clientX, e.clientY, 6);
+  const now = Date.now();
+  pets = pets.filter(t => now - t < 8000);
+  pets.push(now);
+  if (pets.length >= 5) { pets = []; purr(); }
+  else say(pick('day', phrases.day));
 };
 $('sleeping').onclick = () => {
   waking = true;
@@ -495,6 +918,18 @@ $('sleeping').onclick = () => {
     waking = false;
   }, 4000);
 };
+// котик иногда сам что-то говорит: про голод или про настроение второго человека
+setInterval(() => {
+  if (document.hidden || sleeping || document.querySelector('.modal.show')) return;
+  const pr = S.partner || {};
+  const nick = pr.nick || 'твой человек';
+  const options = [];
+  if (foodLevel() < 30) options.push('Мяу, кто-нибудь покормит меня? 🐟');
+  if (SAD.includes(pr.mood) && Date.now() - (pr.at || 0) < 864e5) options.push(`Кажется, ${nick} сейчас грустит. Обними 🥺`);
+  if (pr.mood === '🥰' || pr.mood === '🤩') options.push(`${nick} сегодня в хорошем настроении ✨`);
+  if (S.unread) options.push('Тебе пришла записка! Загляни 💌');
+  if (options.length) say(options[Math.floor(Math.random() * options.length)]);
+}, 40000);
 // котик следит глазами за пальцем
 document.addEventListener('pointerdown', e => {
   const box = $('awake').getBoundingClientRect();
@@ -523,28 +958,33 @@ $('miss-btn').onclick = async e => {
   else showToast('Не получилось 😿', 'Открой приложение из бота и проверь интернет.');
   $('miss-btn').disabled = false;
 };
+
+/* ---------- Окна ---------- */
+function openModal(id) { $(id).classList.add('show'); }
+function closeModals() {
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  document.querySelectorAll('.modal.show').forEach(m => m.classList.remove('show'));
+}
 function showToast(title, text) {
   $('modal-title').textContent = title;
   $('paper').textContent = text;
-  $('letter-modal').classList.add('show');
+  openModal('letter-modal');
 }
-
-refresh();
-setInterval(refresh, 5000);
-
-/* ---------- Окна ---------- */
 function showPaper(title, text, e) {
-  $('modal-title').textContent = title;
-  $('paper').textContent = text;
-  $('letter-modal').classList.add('show');
+  showToast(title, text);
   hearts(e.clientX, e.clientY, 14);
   buzz();
 }
 $('letter-btn').onclick = e => showPaper('💌 Тебе', OUR.letter, e);
 $('today-btn').onclick = e => showPaper('Я люблю тебя…', pick('reason', OUR.reasons), e);
-$('settings-btn').onclick = () => $('settings-modal').classList.add('show');
+$('settings-btn').onclick = () => openModal('cat-modal');
+$('style-btn').onclick = () => openModal('style-modal');
 document.querySelectorAll('.modal').forEach(m => m.onclick = e => {
-  if (e.target === m || e.target.hasAttribute('data-close')) m.classList.remove('show');
+  if (e.target === m || e.target.hasAttribute('data-close')) {
+    if (m.id === 'game-modal') stopGame();
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    m.classList.remove('show');
+  }
 });
 
 /* ---------- Сюрприз: переход в чат с ботом ---------- */
@@ -558,7 +998,7 @@ $('surprise-btn').onclick = () => {
   } else location.href = link;
 };
 
-/* ---------- Предсказание дня (у обоих одинаковое) ---------- */
+/* ---------- Предсказание дня, купоны, вопросы ---------- */
 const wishes = [
   'Сегодня хороший день, чтобы сказать «люблю» просто так 💕',
   'Кто первым обнимет, тому сегодня повезёт 🤗',
@@ -578,16 +1018,6 @@ function tick() {
   const left = 1440 - now.hour * 60 - now.minute;
   $('tomorrow').textContent = `⏳ +1 день через ${Math.floor(left / 60)} ч ${left % 60} мин (по Киеву)`;
 }
-tick();
-setInterval(tick, 1000);
-
-/* ---------- Свидания, купоны, вопросы ---------- */
-const dates = [
-  'Приготовить вместе что-то новое 🍝', 'Вечер фильмов: каждый выбирает по одному 🎬',
-  'Прогулка с горячими напитками ☕', 'Домашний пикник на пледе 🧺',
-  'Нарисовать портреты друг друга и сравнить 🎨', 'Составить общий плейлист 🎧',
-  'Пересмотреть старые фото и вспомнить истории 📷', 'Видеозвонок и один фильм на двоих 📱'
-];
 const coupons = [
   'Долгие обнимашки 🤗', 'Массаж на 10 минут 💆‍♀️', 'Фильм выбираешь ты 🎬',
   'Твоя любимая вкусняшка 🍫', 'Один каприз без вопросов 👑', '100 поцелуев 😘',
@@ -599,7 +1029,6 @@ const questions = [
   'Какая песня напоминает тебе о нас?', 'Каким ты видишь наш идеальный выходной?',
   'Чему ты хочешь научиться вместе?', 'Что тебя сегодня порадовало?'
 ];
-$('date-btn').onclick = e => showPaper('🎲 Идея для свидания', pick('date', dates), e);
 $('coupon-btn').onclick = e => showPaper('🎟️ Твой купон', pick('coupon', coupons) + '\n\nПокажи этот экран своему человеку ❤️', e);
 $('question-btn').onclick = e => showPaper('💬 Ответьте оба', pick('question', questions), e);
 
@@ -618,18 +1047,17 @@ function startGame() {
   const show = () => $('score').textContent = `⏱ ${time} сек  •  💘 ${score}  •  рекорд ${best()}`;
   show();
   spawnTimer = setInterval(() => {
-    const h = document.createElement('div');
+    const t = h('div', 'target');
     const broken = Math.random() < .2;
-    h.className = 'target';
-    h.textContent = broken ? '💔' : '❤️';
-    h.style.left = Math.random() * 80 + '%';
-    h.style.top = Math.random() * 82 + '%';
-    h.onpointerdown = () => {
+    t.textContent = broken ? '💔' : '❤️';
+    t.style.left = Math.random() * 80 + '%';
+    t.style.top = Math.random() * 82 + '%';
+    t.onpointerdown = () => {
       score = Math.max(0, score + (broken ? -3 : 1));
-      h.remove(); show(); buzz();
+      t.remove(); show(); buzz();
     };
-    $('field').appendChild(h);
-    setTimeout(() => h.remove(), 1100);
+    $('field').appendChild(t);
+    setTimeout(() => t.remove(), 1100);
   }, 520);
   gameTimer = setInterval(() => {
     time--; show();
@@ -643,24 +1071,21 @@ function startGame() {
 }
 $('game-btn').onclick = () => {
   $('score').textContent = `Лови ❤️, не трогай 💔 (минус 3). Рекорд: ${best()}`;
-  $('game-modal').classList.add('show');
+  openModal('game-modal');
 };
 $('play').onclick = startGame;
-$('game-modal').addEventListener('click', e => {
-  if (e.target === $('game-modal') || e.target.hasAttribute('data-close')) stopGame();
-});
 
-/* ---------- Сердечки на фоне ---------- */
+/* ---------- Падающие эффекты ---------- */
 setInterval(() => {
-  if (document.hidden) return;
-  const h = document.createElement('div');
-  h.className = 'rain';
-  h.textContent = ['❤️', '✨', '💕'][Math.floor(Math.random() * 3)];
-  h.style.left = Math.random() * 100 + '%';
+  const set = FX[S.couple.fx];
+  if (document.hidden || !set) return;
+  const el = h('div', 'rain' + (S.couple.fx === 'snow' || S.couple.fx === 'petals' ? ' side' : ''), set[Math.floor(Math.random() * set.length)]);
+  el.style.left = Math.random() * 100 + '%';
+  el.style.fontSize = 14 + Math.random() * 12 + 'px';
   const sec = 7 + Math.random() * 5;
-  h.style.animationDuration = sec + 's';
-  document.body.appendChild(h);
-  setTimeout(() => h.remove(), sec * 1000);
+  el.style.animationDuration = sec + 's';
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), sec * 1000);
 }, 900);
 
 /* ---------- Фон ---------- */
@@ -673,7 +1098,7 @@ function sharedBg() {
 }
 store.get('love_app_bg') ? setBg(store.get('love_app_bg')) : sharedBg();
 
-$('photo-btn').onclick = () => $('file').click();
+$('photo-btn').onclick = $('photo-btn2').onclick = () => $('file').click();
 $('reset-bg').onclick = () => { store.del('love_app_bg'); sharedBg(); };
 $('file').onchange = e => {
   const file = e.target.files[0];
@@ -694,6 +1119,13 @@ $('file').onchange = e => {
   img.src = url;
   e.target.value = '';
 };
+
+/* ---------- Старт ---------- */
+renderAll();
+tick();
+setInterval(tick, 1000);
+refresh();
+setInterval(refresh, 5000);
 </script>
 </body>
 </html>
