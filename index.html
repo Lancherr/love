@@ -20,14 +20,23 @@ main{width:92%;max-width:400px;margin:auto;display:flex;flex-direction:column;ga
 .fill{height:100%;width:0;background:linear-gradient(90deg,#ff758c,#ff7eb3,#fecfef);border-radius:5px;transition:width 1.2s ease}
 .small{font-size:12px;opacity:.8}
 .name{font-size:21px;font-weight:900;color:#ffb3b8}
-.cat-area{position:relative;height:230px;display:flex;align-items:flex-end;justify-content:center}
-.cat{width:165px;height:165px;cursor:pointer;overflow:visible;filter:drop-shadow(0 12px 12px rgba(0,0,0,.35))}
-.hidden{display:none}
+.cat-area{position:relative;height:285px;display:flex;align-items:flex-end;justify-content:center}
+.cat{width:210px;height:218px;cursor:pointer;overflow:visible;filter:drop-shadow(0 12px 12px rgba(0,0,0,.35))}
+.hidden{display:none!important}
 .body{animation:breathe 2.8s ease-in-out infinite alternate;transform-origin:50% 100%}
 @keyframes breathe{to{transform:scale(1.03)}}
-.tail{animation:wag 2.2s ease-in-out infinite alternate;transform-origin:78px 80px}
-@keyframes wag{to{transform:rotate(14deg)}}
-.eyes{animation:blink 4.5s infinite;transform-origin:50px 42px}
+.tail{animation:wag 2.2s ease-in-out infinite alternate;transform-origin:84px 108px}
+@keyframes wag{to{transform:rotate(11deg)}}
+.head{animation:tilt 6s ease-in-out infinite;transform-origin:60px 82px}
+@keyframes tilt{0%,55%,100%{transform:rotate(0)}68%,84%{transform:rotate(4deg)}}
+.ear{animation:ear 5s infinite;transform-origin:38px 34px}
+.ear.right{transform-origin:82px 34px;animation-delay:2.2s}
+@keyframes ear{0%,90%,100%{transform:rotate(0)}93%{transform:rotate(-8deg)}96%{transform:rotate(3deg)}}
+#pupils{transition:transform .2s}
+.jump{animation:jump .55s ease}
+@keyframes jump{35%{transform:translateY(-18px) scale(1.04)}70%{transform:translateY(2px) scale(1.02,.97)}}
+.wide{width:100%;margin:10px 0 8px}
+.eyes{animation:blink 4.5s infinite;transform-origin:60px 57px}
 @keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
 .z{fill:#fff;font:bold 12px monospace;opacity:0;animation:z 2.4s infinite}
 .z:nth-of-type(2){animation-delay:.8s}.z:nth-of-type(3){animation-delay:1.6s}
@@ -73,6 +82,7 @@ input::placeholder{color:rgba(255,255,255,.6)}
     <div class="sub" id="days-label"></div>
     <div class="bar"><div class="fill" id="fill"></div></div>
     <div class="small" id="next"></div>
+    <div class="small" id="tomorrow"></div>
   </section>
 
   <section class="card">
@@ -85,57 +95,87 @@ input::placeholder{color:rgba(255,255,255,.6)}
     <div class="cat-area">
       <div class="bubble" id="bubble"></div>
 
-      <svg class="cat" id="awake" viewBox="0 0 100 105">
+      <svg class="cat" id="awake" viewBox="0 0 120 125">
         <defs>
-          <radialGradient id="fur" cx="30%" cy="30%" r="75%">
+          <radialGradient id="fur" cx="38%" cy="28%" r="80%">
             <stop offset="0" style="stop-color:var(--light)"/><stop offset="1" style="stop-color:var(--main)"/>
           </radialGradient>
+          <radialGradient id="iris" cx="50%" cy="80%" r="75%">
+            <stop offset="0" stop-color="#9be7ff"/><stop offset=".45" stop-color="#3f7fc4"/><stop offset="1" stop-color="#15213f"/>
+          </radialGradient>
         </defs>
+        <ellipse cx="60" cy="119" rx="38" ry="5" fill="#000" opacity=".22"/>
         <g class="body">
-          <path class="tail" d="M78 82Q102 74 91 45" fill="none" style="stroke:var(--main)" stroke-width="8" stroke-linecap="round"/>
-          <ellipse cx="50" cy="78" rx="33" ry="21" fill="url(#fur)"/>
-          <ellipse cx="50" cy="82" rx="19" ry="14" fill="#ffeed6"/>
-          <ellipse cx="33" cy="97" rx="12" ry="6" style="fill:var(--main)"/>
-          <ellipse cx="67" cy="97" rx="12" ry="6" style="fill:var(--main)"/>
-          <path d="M21 33L25 6L46 17ZM79 33L75 6L54 17Z" style="fill:var(--main)"/>
-          <path d="M26 24L28 12L39 18ZM74 24L72 12L61 18Z" fill="#ff9a9e"/>
-          <circle cx="50" cy="45" r="32" fill="url(#fur)"/>
-          <ellipse cx="50" cy="55" rx="18" ry="12" fill="#ffeed6"/>
-          <ellipse cx="29" cy="53" rx="5" ry="3" fill="#ff6b81" opacity=".45"/>
-          <ellipse cx="71" cy="53" rx="5" ry="3" fill="#ff6b81" opacity=".45"/>
-          <g class="eyes">
-            <circle cx="38" cy="42" r="6" fill="#1b1b1b"/><circle cx="62" cy="42" r="6" fill="#1b1b1b"/>
-            <circle cx="40" cy="40" r="2.2" fill="#fff"/><circle cx="64" cy="40" r="2.2" fill="#fff"/>
+          <g class="tail">
+            <path d="M82 108C112 112 116 84 101 74" fill="none" style="stroke:var(--main)" stroke-width="12" stroke-linecap="round"/>
+            <path d="M106 80Q104 76 101 74" fill="none" style="stroke:var(--tip)" stroke-width="12" stroke-linecap="round"/>
           </g>
-          <path class="hidden" id="brows" d="M31 31L44 36M69 31L56 36" stroke="#222" stroke-width="3" stroke-linecap="round"/>
-          <path d="M47 51H53L50 55Z" fill="#ff6b81"/>
-          <path d="M50 55Q47 61 43 57M50 55Q53 61 57 57" fill="none" stroke="#333" stroke-width="1.5" stroke-linecap="round"/>
-          <path d="M16 50L32 53M15 59L32 57M84 50L68 53M85 59L68 57" stroke="#555" stroke-width="1" stroke-linecap="round"/>
+          <path d="M34 117C28 91 40 76 60 76S92 91 86 117Q60 123 34 117Z" fill="url(#fur)"/>
+          <path d="M47 87Q60 78 73 87Q76 104 68 110L64 106L60 112L56 106L52 110Q44 104 47 87Z" style="fill:var(--belly)"/>
+          <g style="fill:var(--belly)"><ellipse cx="47" cy="115" rx="11" ry="7"/><ellipse cx="73" cy="115" rx="11" ry="7"/></g>
+          <path d="M43 116v4M49 116v4M71 116v4M77 116v4" stroke="#b98f86" stroke-width="1.2" stroke-linecap="round"/>
 
-          <g data-acc="bow" class="hidden" fill="#ff4d6d"><path d="M50 16L36 7Q32 17 36 25ZM50 16L64 7Q68 17 64 25Z"/><circle cx="50" cy="16" r="5" fill="#ff8fa3"/></g>
-          <path data-acc="crown" class="hidden" d="M35 19L33 0L42 9L50 -4L58 9L67 0L65 19Z" fill="#ffd700" stroke="#c9a400"/>
-          <g data-acc="hat" class="hidden" fill="#26202e"><rect x="35" y="-6" width="30" height="23" rx="3"/><rect x="26" y="15" width="48" height="6" rx="3"/><rect x="35" y="10" width="30" height="5" fill="#ff758c"/></g>
-          <g data-acc="glasses" class="hidden" fill="none" stroke="#222" stroke-width="2.5"><circle cx="38" cy="42" r="10"/><circle cx="62" cy="42" r="10"/><path d="M48 42H52"/></g>
+          <g class="head">
+            <g class="ear"><path d="M22 47Q17 12 25 9Q34 9 52 27Z" fill="url(#fur)"/><path d="M26 38Q23 19 28 17Q34 19 43 28Z" fill="#ffadbd"/></g>
+            <g class="ear right"><path d="M98 47Q103 12 95 9Q86 9 68 27Z" fill="url(#fur)"/><path d="M94 38Q97 19 92 17Q86 19 77 28Z" fill="#ffadbd"/></g>
+            <path d="M60 21C89 21 103 38 103 56L110 63L101 65L106 72L96 73C88 84 76 88 60 88S32 84 24 73L14 72L19 65L10 63L17 56C17 38 31 21 60 21Z" fill="url(#fur)"/>
+            <path d="M55 23Q56 31 58 35Q60 30 59 22ZM65 23Q64 31 62 35Q60 30 62 22ZM47 25Q48 31 52 34Q53 29 51 23ZM73 25Q72 31 68 34Q67 29 69 23Z" style="fill:var(--stripe)"/>
+            <ellipse cx="60" cy="73" rx="20" ry="13" style="fill:var(--belly)"/>
+            <ellipse cx="28" cy="70" rx="8" ry="5" fill="#ff7894" opacity=".5"/>
+            <ellipse cx="92" cy="70" rx="8" ry="5" fill="#ff7894" opacity=".5"/>
+            <g id="eyes-open">
+              <g class="eyes">
+                <ellipse cx="42" cy="57" rx="11" ry="12.5" fill="#fff"/><ellipse cx="78" cy="57" rx="11" ry="12.5" fill="#fff"/>
+                <g id="pupils">
+                  <ellipse cx="42.5" cy="58" rx="9.3" ry="10.8" fill="url(#iris)"/><ellipse cx="77.500" cy="58" rx="9.3" ry="10.8" fill="url(#iris)"/>
+                  <ellipse cx="42.5" cy="57" rx="4.8" ry="6.5" fill="#0b0d1a"/><ellipse cx="77.500" cy="57" rx="4.8" ry="6.5" fill="#0b0d1a"/>
+                  <g fill="#fff"><circle cx="46" cy="52" r="3.6"/><circle cx="81" cy="52" r="3.6"/><circle cx="39" cy="63" r="1.7"/><circle cx="74" cy="63" r="1.7"/></g>
+                </g>
+              </g>
+              <path d="M31 53Q34 44 43 44Q50 45 53 51M89 53Q86 44 77 44Q70 45 67 51M31 53l-4-3M89 53l4-3" fill="none" stroke="#2b1b25" stroke-width="2" stroke-linecap="round"/>
+            </g>
+            <path class="hidden" id="eyes-happy" d="M32 60Q42 47 52 60M68 60Q78 47 88 60" fill="none" stroke="#2b1b25" stroke-width="3.500" stroke-linecap="round"/>
+            <path class="hidden" id="brows" d="M31 40L50 46M89 40L70 46" stroke="#2b1b25" stroke-width="3" stroke-linecap="round"/>
+            <path d="M56.500 68Q60 66 63.500 68Q62 72 60 72.500Q58 72 56.500 68Z" fill="#ff6f8d"/>
+            <path d="M60 72.500Q59 78 53 75.500M60 72.500Q61 78 67 75.500" fill="none" stroke="#5a2e3c" stroke-width="1.6" stroke-linecap="round"/>
+            <path d="M32 70L9 67M32 75L11 78M88 70L111 67M88 75L109 78" style="stroke:var(--line)" stroke-width="1" stroke-linecap="round"/>
+
+            <g data-acc="bow" class="hidden" transform="translate(87 28) rotate(22)" fill="#ff4d7d"><path d="M0 0Q-18-15-18 0T0 0Q18-15 18 0T0 0Z" stroke="#d92f60" stroke-width="1"/><circle r="5" fill="#ff91b0"/></g>
+            <g data-acc="crown" class="hidden"><path d="M42 28L39 4L51 14L60 -1L69 14L81 4L78 28Q60 22 42 28Z" fill="#ffd54a" stroke="#d6a100" stroke-width="1.500" stroke-linejoin="round"/><circle cx="60" cy="18" r="3.500" fill="#ff4d7d"/></g>
+            <g data-acc="hat" class="hidden" transform="rotate(-9 60 22)"><rect x="43" y="-5" width="34" height="29" rx="4" fill="#2d2438"/><rect x="43" y="14" width="34" height="7" fill="#ff758c"/><ellipse cx="60" cy="25" rx="29" ry="5" fill="#2d2438"/></g>
+            <g data-acc="glasses" class="hidden" fill="none" stroke="#6b3550" stroke-width="2.500"><circle cx="42" cy="58" r="15"/><circle cx="78" cy="58" r="15"/><path d="M57 56Q60 53 63 56"/></g>
+            <g data-acc="flower" class="hidden" transform="translate(31 29)"><g fill="#fff" stroke="#ffb7cc"><circle cy="-8" r="6"/><circle cx="8" cy="-2" r="6"/><circle cx="5" cy="7" r="6"/><circle cx="-5" cy="7" r="6"/><circle cx="-8" cy="-2" r="6"/></g><circle r="5" fill="#ffd54a"/></g>
+          </g>
+          <g id="collar"><path d="M40 85Q60 96 80 85" fill="none" stroke="#e8436b" stroke-width="4.500" stroke-linecap="round"/><path d="M60 100C48 93 52 85 57 88Q60 89 60 92Q60 89 63 88C68 85 72 93 60 100Z" fill="#ffd54a" stroke="#d6a100"/></g>
+          <g data-acc="scarf" class="hidden" fill="#52b7c9"><path d="M37 82Q60 98 83 82L85 91Q60 108 35 91Z"/><path d="M70 94L84 92L86 114L74 116Z" fill="#3c9db0"/></g>
         </g>
       </svg>
 
-      <!-- Градиент берётся не из этого SVG, поэтому спящий кот закрашен сплошным цветом -->
-      <svg class="cat hidden" id="sleeping" viewBox="0 0 100 105">
-        <ellipse cx="50" cy="83" rx="45" ry="20" fill="#9a673f"/>
-        <ellipse cx="50" cy="80" rx="38" ry="14" fill="#4a2c15"/>
+      <svg class="cat hidden" id="sleeping" viewBox="0 0 120 125">
+        <ellipse cx="60" cy="101" rx="55" ry="21" fill="#c9829a"/>
+        <ellipse cx="60" cy="96" rx="47" ry="15" fill="#70384f"/>
         <g class="body">
-          <ellipse cx="55" cy="74" rx="29" ry="18" style="fill:var(--main)"/>
-          <path d="M23 65L24 49L37 60ZM40 60L52 50L52 67Z" style="fill:var(--main)"/>
-          <circle cx="37" cy="73" r="17" style="fill:var(--light)"/>
-          <path d="M27 71Q31 75 35 71M40 71Q44 75 48 71" fill="none" stroke="#333" stroke-width="2" stroke-linecap="round"/>
-          <circle cx="37.5" cy="78" r="2" fill="#ff6b81"/>
-          <path d="M80 76Q90 90 62 90" fill="none" style="stroke:var(--main)" stroke-width="7" stroke-linecap="round"/>
+          <ellipse cx="68" cy="87" rx="36" ry="23" style="fill:var(--main)"/>
+          <path d="M72 66q-1 9 3 14M84 69q-2 8 1 13" fill="none" style="stroke:var(--stripe)" stroke-width="4" stroke-linecap="round"/>
+          <path d="M23 78Q19 53 27 54Q35 56 44 68ZM52 66Q68 52 71 57Q73 66 67 79Z" style="fill:var(--main)"/>
+          <path d="M26 71Q24 60 28 60L37 68ZM55 68L67 60Q68 66 65 73Z" fill="#ffadbd"/>
+          <ellipse cx="45" cy="86" rx="27" ry="22" style="fill:var(--light)"/>
+          <ellipse cx="45" cy="95" rx="13" ry="8" style="fill:var(--belly)"/>
+          <path d="M28 85Q33 91 39 85M51 85Q57 91 62 85" fill="none" stroke="#2b1b25" stroke-width="2.500" stroke-linecap="round"/>
+          <path d="M42 91h6l-3 4Z" fill="#ff6f8d"/>
+          <g fill="#ff7894" opacity=".55"><ellipse cx="27" cy="93" rx="5" ry="3"/><ellipse cx="63" cy="93" rx="5" ry="3"/></g>
+          <path d="M99 91Q108 111 60 108" fill="none" style="stroke:var(--main)" stroke-width="11" stroke-linecap="round"/>
+          <path d="M66 108h-6" fill="none" style="stroke:var(--tip)" stroke-width="11" stroke-linecap="round"/>
         </g>
-        <path d="M5 83Q50 112 95 83Q92 105 50 105Q8 105 5 83Z" fill="#b98155"/>
-        <text class="z" x="55" y="48">Z</text><text class="z" x="63" y="42">z</text><text class="z" x="71" y="36">z</text>
+        <path d="M5 101Q60 133 115 101Q112 124 60 124Q8 124 5 101Z" fill="#e5a0b5"/>
+        <text class="z" x="75" y="54">Z</text><text class="z" x="85" y="46">z</text><text class="z" x="95" y="38">z</text>
       </svg>
     </div>
-    <div class="small">Нажми на котика 🐾</div>
+    <div class="small">Нажми на котика, чтобы погладить 🐾</div>
+    <div class="bar"><div class="fill" id="food"></div></div>
+    <div class="small" id="food-text"></div>
+    <button class="wide" id="feed-btn">🐟 Покормить</button>
+    <div class="small" id="sync">☁️ Подключаюсь…</div>
   </section>
 
   <div class="tiles">
@@ -145,6 +185,7 @@ input::placeholder{color:rgba(255,255,255,.6)}
     <button id="question-btn"><span>💬</span>Вопрос для двоих</button>
   </div>
 
+  <button class="primary" id="miss-btn">🥺 Я скучаю</button>
   <button class="primary" id="letter-btn">💌 Письмо для тебя</button>
   <button id="today-btn">✨ Почему я тебя люблю</button>
   <button class="primary hidden" id="surprise-btn">🎁 Отправить сюрприз</button>
@@ -233,10 +274,22 @@ function plural(n, one, few, many) {
 }
 const dayWord = n => plural(n, 'день', 'дня', 'дней');
 
+function kyivNow() {
+  const opts = { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' };
+  let format;
+  try { format = new Intl.DateTimeFormat('en-US', { ...opts, timeZone: 'Europe/Kyiv' }); }
+  catch (e) { format = new Intl.DateTimeFormat('en-US', { ...opts, timeZone: 'Europe/Kiev' }); }
+  const p = {};
+  format.formatToParts(new Date()).forEach(x => p[x.type] = Number(x.value));
+  p.hour %= 24;
+  p.dayNumber = Math.floor(Date.UTC(p.year, p.month - 1, p.day) / 864e5);
+  return p;
+}
+
 function updateDays() {
   const [y, m, d] = OUR.startDate.split('-').map(Number);
-  const now = new Date();
-  const n = Math.max(0, Math.round((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - Date.UTC(y, m - 1, d)) / 864e5));
+  const now = kyivNow();
+  const n = Math.max(0, now.dayNumber - Date.UTC(y, m - 1, d) / 864e5);
   const marks = [7, 30, 50, 100, 150, 200, 300, 365, 500, 730, 1000];
   let next = marks.find(x => x > n), prev = [0, ...marks].filter(x => x <= n).pop();
   if (!next) { prev = Math.floor(n / 365) * 365; next = prev + 365; }
@@ -251,61 +304,118 @@ function updateDays() {
 $('couple').textContent = OUR.couple;
 updateDays();
 
-/* ---------- Котик ---------- */
+/* ---------- Котик (общий для двоих) ---------- */
+const API = 'https://lovebot.xax10488.workers.dev/api/';
+// цвета: основной, светлый, грудка, полоски, кончик хвоста, усы
 const colors = {
-  orange: ['#f49e4c', '#ffcc80'], grey: ['#888888', '#bbbbbb'], black: ['#3a3a40', '#66666f'],
-  white: ['#dedbe4', '#ffffff'], pink: ['#ff9a9e', '#ffc9d6']
+  orange: ['#f6a04d', '#ffd08a', '#fff1dc', '#df7e2e', '#fff1dc', '#8a5a44'],
+  grey: ['#8e91a3', '#c3c6d4', '#f4f4fa', '#6d7085', '#f4f4fa', '#e8e8f0'],
+  black: ['#34313d', '#625e6e', '#e9e4ee', '#1f1d26', '#e9e4ee', '#e8e8f0'],
+  white: ['#e9e3ec', '#ffffff', '#fff7fa', '#d5cbd9', '#ffffff', '#a99aab'],
+  pink: ['#f794ac', '#ffc8d6', '#fff0f4', '#e46f8e', '#fff0f4', '#a85870'],
+  lilac: ['#a992d6', '#d3c2f5', '#f6f1ff', '#8a70bd', '#f6f1ff', '#eee6ff'],
+  brown: ['#a8745a', '#d3a387', '#fbeadd', '#835540', '#fbeadd', '#f3e3d8']
 };
-const accs = { none: 'Ничего', bow: '🎀 Бантик', crown: '👑 Корона', hat: '🎩 Шляпа', glasses: '👓 Очки' };
+const accs = { none: 'Ничего', bow: '🎀 Бантик', crown: '👑 Корона', hat: '🎩 Шляпа', glasses: '👓 Очки', flower: '🌼 Цветок', scarf: '🧣 Шарфик' };
 let config = { name: OUR.catName, color: 'orange', accessory: 'none' };
 
 function applyConfig() {
   $('name').textContent = config.name || OUR.catName;
-  $('name-input').value = config.name === OUR.catName ? '' : config.name;
-  const [main, light] = colors[config.color] || colors.orange;
-  // переменные на :root, чтобы цвет работал у обоих котов и в градиенте
-  document.documentElement.style.setProperty('--main', main);
-  document.documentElement.style.setProperty('--light', light);
+  if (document.activeElement !== $('name-input')) $('name-input').value = config.name === OUR.catName ? '' : config.name;
+  const values = colors[config.color] || colors.orange;
+  ['--main', '--light', '--belly', '--stripe', '--tip', '--line'].forEach((v, i) => document.documentElement.style.setProperty(v, values[i]));
   document.querySelectorAll('[data-acc]').forEach(el => el.classList.toggle('hidden', el.dataset.acc !== config.accessory));
+  $('collar').classList.toggle('hidden', config.accessory === 'scarf');
   document.querySelectorAll('.dot').forEach(b => b.classList.toggle('on', b.dataset.v === config.color));
   document.querySelectorAll('.acc').forEach(b => b.classList.toggle('on', b.dataset.v === config.accessory));
 }
 
-let cloudTimer, touched = false;
-function save() {
-  touched = true;
-  const s = JSON.stringify(config);
-  store.set('cat_config', s);
-  clearTimeout(cloudTimer);
-  cloudTimer = setTimeout(() => { if (tgAtLeast('6.9')) tg.CloudStorage.setItem('cat_config', s); }, 400);
+let fed = null;
+function showFood() {
+  if (!fed) {
+    $('food').style.width = '0%';
+    $('food-text').textContent = 'Котик ждёт вкусняшку 🥺';
+    return;
+  }
+  const full = Math.max(0, Math.round(100 - (Date.now() - fed.at) / 864e5 * 100));
+  $('food').style.width = full + '%';
+  $('food-text').textContent = `Сытость ${full}% • покормил(а) ${fed.mine ? 'ты' : 'твой человек ❤️'}`;
 }
-function load(raw) {
-  try {
-    const saved = JSON.parse(raw);
-    if (saved.accessory) saved.accessory = saved.accessory.replace('acc-', ''); // старые настройки
-    config = { ...config, ...saved };
-  } catch (e) {}
-  applyConfig();
-}
+setInterval(showFood, 60000);
 
+// все запросы идут по очереди, чтобы старый ответ не перезаписал новый выбор
+let queue = Promise.resolve(), pending = 0, botName = OUR.botUsername;
+function request(path, body) {
+  pending++;
+  const run = async () => {
+    try {
+      if (!tg || !tg.initData) throw new Error('outside');
+      const options = { headers: { Authorization: 'tma ' + tg.initData }, cache: 'no-store' };
+      if (body) {
+        options.method = 'POST';
+        options.headers['Content-Type'] = 'application/json';
+        options.body = JSON.stringify(body);
+      }
+      if (window.AbortSignal && AbortSignal.timeout) options.signal = AbortSignal.timeout(10000);
+      const response = await fetch(API + path, options);
+      if (!response.ok) throw new Error(String(response.status));
+      const data = await response.json();
+      if (pending === 1) {
+        if (data.cat) {
+          config = { name: OUR.catName, color: 'orange', accessory: 'none', ...data.cat };
+          if (!config.name) config.name = OUR.catName;
+          applyConfig();
+        }
+        fed = data.fed;
+        showFood();
+      }
+      botName = data.bot || botName;
+      if (botName) $('surprise-btn').classList.remove('hidden');
+      $('sync').textContent = '☁️ Котик общий для вас двоих';
+      return 'ok';
+    } catch (error) {
+      const reason = error.message;
+      if (reason !== '429') $('sync').textContent =
+        reason === 'outside' ? '⚠️ Открой приложение кнопкой в боте' :
+        reason === '401' ? '⚠️ Нет доступа: закрой и открой приложение из бота' :
+        '⚠️ Нет связи, изменения пока не общие';
+      return reason;
+    } finally { pending--; }
+  };
+  const result = queue.then(run);
+  queue = result;
+  return result;
+}
+const refresh = () => { if (!document.hidden && !pending) request('state'); };
+
+let nameTimer;
 function chip(box, cls, value, text, key) {
   const b = document.createElement('button');
   b.className = cls; b.dataset.v = value; b.textContent = text;
-  b.onclick = () => { config[key] = value; applyConfig(); save(); buzz(); };
+  b.onclick = () => { config[key] = value; applyConfig(); request('cat', { [key]: value }); buzz(); };
   $(box).appendChild(b);
   return b;
 }
 Object.entries(colors).forEach(([k, v]) => chip('colors', 'dot', k, '', 'color').style.background = v[0]);
 Object.entries(accs).forEach(([k, v]) => chip('accs', 'acc', k, v, 'accessory'));
+applyConfig();
+showFood();
 
-load(store.get('cat_config'));
-if (tgAtLeast('6.9')) tg.CloudStorage.getItem('cat_config', (err, res) => { if (!err && res && !touched) load(res); });
-
+function saveName() {
+  if (!nameTimer) return;
+  clearTimeout(nameTimer); nameTimer = null;
+  pending--;
+  request('cat', { name: $('name-input').value.trim() });
+}
 $('name-input').oninput = e => {
   config.name = e.target.value.trim() || OUR.catName;
   $('name').textContent = config.name;
-  save();
+  // пока печатают, ответы сервера не должны затирать имя
+  if (nameTimer) clearTimeout(nameTimer); else pending++;
+  nameTimer = setTimeout(saveName, 600);
 };
+$('name-input').onblur = saveName;
+document.addEventListener('visibilitychange', () => { if (document.hidden) saveName(); else refresh(); });
 
 /* ---------- Фразы и сердечки ---------- */
 const phrases = {
@@ -342,28 +452,85 @@ function hearts(x, y, count) {
   }
 }
 
-const hour = new Date().getHours();
-let sleeping = hour >= 23 || hour < 7, waking = false;
-$('awake').classList.toggle('hidden', sleeping);
-$('sleeping').classList.toggle('hidden', !sleeping);
+const isNight = () => { const h = kyivNow().hour; return h >= 23 || h < 7; };
+let sleeping = false, waking = false, awakeUntil = 0, happyTimer;
+function setSleep(value) {
+  sleeping = value;
+  $('awake').classList.toggle('hidden', value);
+  $('sleeping').classList.toggle('hidden', !value);
+}
+setSleep(isNight());
+setInterval(() => { if (!waking && Date.now() > awakeUntil) setSleep(isNight()); }, 5000);
 
+function happy() {
+  $('eyes-open').classList.add('hidden');
+  $('eyes-happy').classList.remove('hidden');
+  $('awake').classList.remove('jump');
+  void $('awake').getBoundingClientRect();
+  $('awake').classList.add('jump');
+  clearTimeout(happyTimer);
+  happyTimer = setTimeout(() => {
+    $('eyes-open').classList.remove('hidden');
+    $('eyes-happy').classList.add('hidden');
+    $('awake').classList.remove('jump');
+  }, 1200);
+}
 $('awake').onclick = e => {
   if (waking) return;
+  awakeUntil = Date.now() + 60000;
+  happy();
   say(pick('day', phrases.day));
   hearts(e.clientX, e.clientY, 6);
 };
 $('sleeping').onclick = () => {
-  sleeping = false; waking = true;
-  $('sleeping').classList.add('hidden');
-  $('awake').classList.remove('hidden');
+  waking = true;
+  awakeUntil = Date.now() + 60000;
+  setSleep(false);
   $('brows').classList.remove('hidden');
   say(pick('annoyed', phrases.annoyed));
   setTimeout(() => {
     $('brows').classList.add('hidden');
+    happy();
     say(pick('sweet', phrases.sweet));
     waking = false;
   }, 4000);
 };
+// котик следит глазами за пальцем
+document.addEventListener('pointerdown', e => {
+  const box = $('awake').getBoundingClientRect();
+  if (!box.width) return;
+  const dx = e.clientX - (box.left + box.width / 2), dy = e.clientY - (box.top + box.height * .45);
+  const length = Math.hypot(dx, dy) || 1;
+  $('pupils').style.transform = `translate(${dx / length * 1.8}px, ${dy / length * 1.8}px)`;
+});
+
+$('feed-btn').onclick = async e => {
+  const x = e.clientX, y = e.clientY;
+  $('feed-btn').disabled = true;
+  if (await request('feed', {}) === 'ok') {
+    awakeUntil = Date.now() + 60000;
+    setSleep(false); happy(); hearts(x, y, 10);
+    say('Ням-ням! Спасибо 🐟❤️');
+  } else say('Не получилось покормить 😿');
+  $('feed-btn').disabled = false;
+};
+$('miss-btn').onclick = async e => {
+  const x = e.clientX, y = e.clientY;
+  $('miss-btn').disabled = true;
+  const result = await request('miss', {});
+  if (result === 'ok') { hearts(x, y, 18); showToast('Отправлено 💌', 'Твой человек получит сообщение в боте: по нему скучают ❤️'); }
+  else if (result === '429') showToast('Подожди чуть-чуть', 'Следующее «скучаю» можно отправить через минуту 🥰');
+  else showToast('Не получилось 😿', 'Открой приложение из бота и проверь интернет.');
+  $('miss-btn').disabled = false;
+};
+function showToast(title, text) {
+  $('modal-title').textContent = title;
+  $('paper').textContent = text;
+  $('letter-modal').classList.add('show');
+}
+
+refresh();
+setInterval(refresh, 5000);
 
 /* ---------- Окна ---------- */
 function showPaper(title, text, e) {
@@ -383,7 +550,7 @@ document.querySelectorAll('.modal').forEach(m => m.onclick = e => {
 /* ---------- Сюрприз: переход в чат с ботом ---------- */
 if (OUR.botUsername) $('surprise-btn').classList.remove('hidden');
 $('surprise-btn').onclick = () => {
-  const link = `https://t.me/${OUR.botUsername}?start=surprise`;
+  const link = `https://t.me/${botName}?start=surprise`;
   buzz();
   if (tg && tg.initData && tgAtLeast('6.1')) {
     tg.openTelegramLink(link);
@@ -403,9 +570,16 @@ const wishes = [
   'День подходит, чтобы придумать общую мечту 🌈',
   'Котик видит: кто-то из вас очень скучает 🐾'
 ];
-const today = new Date();
-const dayNumber = Math.floor(Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()) / 864e5);
-$('wish').textContent = wishes[dayNumber % wishes.length];
+function tick() {
+  const now = kyivNow();
+  updateDays();
+  $('wish').textContent = wishes[now.dayNumber % wishes.length];
+  // оценка по часам: в ночь перевода времени может отличаться на час
+  const left = 1440 - now.hour * 60 - now.minute;
+  $('tomorrow').textContent = `⏳ +1 день через ${Math.floor(left / 60)} ч ${left % 60} мин (по Киеву)`;
+}
+tick();
+setInterval(tick, 1000);
 
 /* ---------- Свидания, купоны, вопросы ---------- */
 const dates = [
