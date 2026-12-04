@@ -128,6 +128,22 @@ input::placeholder,textarea::placeholder{color:rgba(255,255,255,.55)}
 @keyframes fall{to{transform:translateY(110vh) rotate(180deg)}}
 .rain.side{animation-name:fall-sway}
 @keyframes fall-sway{50%{margin-left:28px}to{transform:translateY(110vh) rotate(90deg);margin-left:-20px}}
+/* 10 нажатий: прыжок, оборот и сердечко-конфетка */
+#love{position:fixed;inset:0;z-index:150;display:flex;align-items:center;justify-content:center;background:rgba(15,0,28,.66);opacity:0;pointer-events:none;transition:opacity .4s}
+#love.show{opacity:1;pointer-events:auto}
+#love svg{width:min(90vw,380px);height:auto;overflow:visible;filter:drop-shadow(0 12px 26px rgba(0,0,0,.45))}
+#love-wrap{transition:opacity .7s}
+#love-txt{opacity:0;transition:opacity .7s .2s}
+#love-txt.on{opacity:1}
+/* котик: поза на задних лапках, руки, вид сзади */
+#rig{transform-origin:60px 120px}
+#hind,#arms,#gl{opacity:0;transition:opacity .3s}
+.stand #hind,.arms #arms,.draw #gl{opacity:1}
+[data-fp]{transition:opacity .2s}
+.stand [data-fp],.arms [data-fp]{opacity:0}
+#armL{transform-origin:47px 90px}#armR{transform-origin:73px 90px}
+.act .head,.act .tail,.act .ear,.act .body,.act .eyes{animation:none}
+.back [data-face],.back [data-fr],.back #collar,.back [data-acc=scarf],.back [data-acc=bowtie],.back [data-acc=glasses],.back [data-acc=shades]{opacity:0}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important}.rain{display:none}}
 </style>
 </head>
@@ -175,6 +191,7 @@ input::placeholder,textarea::placeholder{color:rgba(255,255,255,.55)}
           <clipPath id="bodyClip"><use href="#bodyShape"/></clipPath>
         </defs>
         <ellipse cx="60" cy="119" rx="38" ry="5" fill="#000" opacity=".22"/>
+        <g id="rig"><g id="hind"><path d="M47 106V126M73 106V126" fill="none" style="stroke:var(--main)" stroke-width="12" stroke-linecap="round"/><g style="fill:var(--belly)"><ellipse cx="45" cy="132" rx="10" ry="5.5"/><ellipse cx="75" cy="132" rx="10" ry="5.5"/></g></g>
         <g class="body">
           <g class="tail">
             <path d="M82 108C112 112 116 84 101 74" fill="none" style="stroke:var(--main)" stroke-width="12" stroke-linecap="round"/>
@@ -188,10 +205,10 @@ input::placeholder,textarea::placeholder{color:rgba(255,255,255,.55)}
             <g data-pat="spots" style="fill:var(--stripe)" opacity=".85"><ellipse cx="78" cy="96" rx="9" ry="12"/><ellipse cx="38" cy="108" rx="6" ry="7"/></g>
           </g>
           <use href="#bodyShape" fill="url(#shade)"/>
-          <path d="M47 87Q60 78 73 87Q76 104 68 110L64 106L60 112L56 106L52 110Q44 104 47 87Z" style="fill:var(--belly)"/>
-          <g style="fill:var(--belly)"><ellipse cx="47" cy="115" rx="11" ry="7"/><ellipse cx="73" cy="115" rx="11" ry="7"/></g>
-          <g data-pat="points" style="fill:var(--stripe)" opacity=".7"><ellipse cx="47" cy="115" rx="11" ry="7"/><ellipse cx="73" cy="115" rx="11" ry="7"/></g>
-          <path d="M43 116v4M49 116v4M71 116v4M77 116v4" stroke="#b98f86" stroke-width="1.200" stroke-linecap="round"/>
+          <path data-fr d="M47 87Q60 78 73 87Q76 104 68 110L64 106L60 112L56 106L52 110Q44 104 47 87Z" style="fill:var(--belly)"/>
+          <g data-fp style="fill:var(--belly)"><ellipse cx="47" cy="115" rx="11" ry="7"/><ellipse cx="73" cy="115" rx="11" ry="7"/></g>
+          <g data-fp data-pat="points" style="fill:var(--stripe)" opacity=".7"><ellipse cx="47" cy="115" rx="11" ry="7"/><ellipse cx="73" cy="115" rx="11" ry="7"/></g>
+          <path data-fp d="M43 116v4M49 116v4M71 116v4M77 116v4" stroke="#b98f86" stroke-width="1.200" stroke-linecap="round"/>
           <path d="M50 100q2-3 4 0M66 100q2-3 4 0" fill="none" stroke="#000" stroke-opacity=".08" stroke-width="1.500" stroke-linecap="round"/>
 
           <g class="head">
@@ -205,7 +222,7 @@ input::placeholder,textarea::placeholder{color:rgba(255,255,255,.55)}
               <ellipse data-pat="points" cx="60" cy="68" rx="25" ry="19" style="fill:var(--stripe)" opacity=".55"/>
             </g>
             <use href="#headShape" fill="url(#shade)"/>
-            <ellipse cx="60" cy="73" rx="20" ry="13" style="fill:var(--belly)"/>
+            <g data-face><ellipse cx="60" cy="73" rx="20" ry="13" style="fill:var(--belly)"/>
             <ellipse cx="28" cy="70" rx="8" ry="5" fill="#ff7894" opacity=".45"/>
             <ellipse cx="92" cy="70" rx="8" ry="5" fill="#ff7894" opacity=".45"/>
             <g id="eyes-open">
@@ -226,7 +243,7 @@ input::placeholder,textarea::placeholder{color:rgba(255,255,255,.55)}
             <path id="mouth" d="M60 73Q59 78.500 53 76M60 73Q61 78.500 67 76" fill="none" stroke="#5a2e3c" stroke-width="1.600" stroke-linecap="round"/>
             <g id="mouth-open" class="hidden"><path d="M52.500 75Q60 90 67.500 75Q60 71 52.500 75Z" fill="#6b2638"/><path d="M56.500 81Q60 87.500 63.500 81Q60 78.500 56.500 81Z" fill="#ff8aa3"/></g>
             <g fill="#fff" opacity=".55"><circle cx="50" cy="75" r=".8"/><circle cx="48" cy="77.500" r=".8"/><circle cx="70" cy="75" r=".8"/><circle cx="72" cy="77.500" r=".8"/></g>
-            <path d="M32 70L9 66M32 75L10 78.500M88 70L111 66M88 75L110 78.500" style="stroke:var(--line)" stroke-width="1" stroke-linecap="round"/>
+            <path d="M32 70L9 66M32 75L10 78.500M88 70L111 66M88 75L110 78.500" style="stroke:var(--line)" stroke-width="1" stroke-linecap="round"/></g>
 
             <g data-acc="bow" class="hidden" transform="translate(87 28) rotate(22)" fill="#ff4d7d"><path d="M0 0Q-18-15-18 0T0 0Q18-15 18 0T0 0Z" stroke="#d92f60" stroke-width="1"/><circle r="5" fill="#ff91b0"/></g>
             <g data-acc="crown" class="hidden"><path d="M42 28L39 4L51 14L60 -1L69 14L81 4L78 28Q60 22 42 28Z" fill="#ffd54a" stroke="#d6a100" stroke-width="1.500" stroke-linejoin="round"/><circle cx="60" cy="18" r="3.500" fill="#ff4d7d"/><circle cx="48" cy="21" r="2" fill="#7ad7ff"/><circle cx="72" cy="21" r="2" fill="#7ad7ff"/></g>
@@ -247,6 +264,9 @@ input::placeholder,textarea::placeholder{color:rgba(255,255,255,.55)}
           <g data-acc="scarf" class="hidden" fill="#52b7c9"><path d="M37 82Q60 98 83 82L85 91Q60 108 35 91Z"/><path d="M70 94L84 92L86 114L74 116Z" fill="#3c9db0"/></g>
           <g data-acc="bowtie" class="hidden"><path d="M60 94L48 87L48 101ZM60 94L72 87L72 101Z" fill="#e53950" stroke="#b92a40" stroke-width="1" stroke-linejoin="round"/><circle cx="60" cy="94" r="3.500" fill="#ff8aa0"/></g>
         </g>
+<g id="gl" transform="translate(20 51) scale(.4)" fill="none" style="stroke:#ffe3ef;filter:drop-shadow(0 0 3px #ff4f8b)" stroke-width="6" stroke-linecap="round"><path id="gl-l" d="M100 48C94 30 78 18 58 18C35 18 15 32 15 58C15 85 40 120 100 165"/><path id="gl-r" d="M100 48C106 30 122 18 142 18C165 18 185 32 185 58C185 85 160 120 100 165"/></g>
+<g id="arms"><g id="armL"><path fill="none" style="stroke:var(--main)" stroke-width="10" stroke-linecap="round" d="M47 90L46 109"/><g transform="translate(46 109)"><circle r="6.8" style="fill:var(--light);stroke:var(--main)" stroke-width="1"/><ellipse cy="1.6" rx="3.1" ry="2.5" fill="#ff8fab"/><circle cx="-3.7" cy="-2.7" r="1.4" fill="#ff8fab"/><circle cy="-4.5" r="1.4" fill="#ff8fab"/><circle cx="3.7" cy="-2.7" r="1.4" fill="#ff8fab"/></g></g><g id="armR"><path fill="none" style="stroke:var(--main)" stroke-width="10" stroke-linecap="round" d="M73 90L74 109"/><g transform="translate(74 109)"><circle r="6.8" style="fill:var(--light);stroke:var(--main)" stroke-width="1"/><ellipse cy="1.6" rx="3.1" ry="2.5" fill="#ff8fab"/><circle cx="-3.7" cy="-2.7" r="1.4" fill="#ff8fab"/><circle cy="-4.5" r="1.4" fill="#ff8fab"/><circle cx="3.7" cy="-2.7" r="1.4" fill="#ff8fab"/></g></g></g>
+</g>
       </svg>
 
       <svg class="cat hidden" id="sleeping" viewBox="0 0 120 125">
@@ -272,6 +292,7 @@ input::placeholder,textarea::placeholder{color:rgba(255,255,255,.55)}
     <div class="small">Нажми на котика, чтобы погладить 🐾</div>
     <div class="bar"><div class="fill" id="food"></div></div>
     <div class="small" id="food-text"></div>
+    <button class="wide" id="trick-btn">🎬 Показать трюк</button>
     <button class="wide" id="feed-btn">🐟 Покормить</button>
     <div class="small" id="sync">☁️ Подключаюсь…</div>
   </section>
@@ -296,6 +317,20 @@ input::placeholder,textarea::placeholder{color:rgba(255,255,255,.55)}
   </div>
   <input type="file" id="file" accept="image/*" hidden>
 </main>
+
+<div id="love"><svg viewBox="-24 0 248 190" role="img" aria-label="Вы самая лучшая пара">
+  <defs><linearGradient id="candy" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd1e3"/><stop offset=".5" stop-color="#ff8db8"/><stop offset="1" stop-color="#ff4f8b"/></linearGradient></defs>
+  <g id="love-wrap" style="opacity:0">
+    <path d="M16 62Q-6 54 -20 34Q-12 62 -20 90Q-6 70 16 62Z" fill="#ffc2da"/>
+    <path d="M184 62Q206 54 220 34Q212 62 220 90Q206 70 184 62Z" fill="#ffc2da"/>
+    <path d="M100 165C40 120 15 85 15 58C15 32 35 18 58 18C78 18 94 30 100 48C106 30 122 18 142 18C165 18 185 32 185 58C185 85 160 120 100 165Z" fill="url(#candy)"/>
+    <path d="M30 52C30 40 40 30 54 30" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="68" cy="28" r="3" fill="#fff" fill-opacity=".85"/>
+  </g>
+  <path id="love-l" d="M100 165C40 120 15 85 15 58C15 32 35 18 58 18C78 18 94 30 100 48" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+  <path id="love-r" d="M100 165C160 120 185 85 185 58C185 32 165 18 142 18C122 18 106 30 100 48" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+  <text id="love-txt" text-anchor="middle" font-size="20" font-weight="900" fill="#fff" style="paint-order:stroke;stroke:#d9306f;stroke-width:3.5px;stroke-linejoin:round"><tspan x="100" y="77">вы самая</tspan><tspan x="100" y="101">лучшая</tspan><tspan x="100" y="125">пара</tspan></text>
+</svg></div>
 
 <div class="modal" id="letter-modal">
   <div class="sheet">
@@ -838,8 +873,8 @@ function say(text) {
   bubbleTimer = setTimeout(() => $('bubble').classList.remove('show'), 3500);
   buzz();
 }
-function hearts(x, y, count) {
-  const set = FX[S.couple.fx] || FX.hearts;
+function hearts(x, y, count, custom) {
+  const set = custom || FX[S.couple.fx] || FX.hearts;
   for (let i = 0; i < count; i++) {
     const el = h('div', 'heart', set[i % set.length]);
     el.style.left = x + 'px'; el.style.top = y + 'px';
@@ -890,16 +925,272 @@ function purr() {
   }, 400);
 }
 $('awake').onclick = e => {
-  if (waking) return;
+  if (waking || loving) return;
   awakeUntil = Date.now() + 60000;
   happy();
   hearts(e.clientX, e.clientY, 6);
   const now = Date.now();
   pets = pets.filter(t => now - t < 8000);
   pets.push(now);
-  if (pets.length >= 5) { pets = []; purr(); }
-  else say(pick('day', phrases.day));
+  combo = now - comboAt > 3000 ? 1 : combo + 1;
+  comboAt = now;
+  if (combo >= 10) { combo = 0; pets = []; loveShow(); }
+  else if (pets.length >= 5) { pets = []; purr(); }
+  else if (combo === 8) say('Ой, что-то сейчас будет… 👀');
+  else { say(pick('day', phrases.day)); play(pick('anim', NAMES)); }
 };
+
+/* ---------- Котик: 44 анимации, пируэт, встаёт на задние лапки и рисует сердечко ---------- */
+let combo = 0, comboAt = 0, loving = false, busy = false, loveTimer, watchdog, kept = [], trick = 0;
+const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const T = (x = 0, y = 0, r = 0, sx = 1, sy = 1, k = 0) => `translate(${x}px,${y}px) rotate(${r}deg) scale(${sx},${sy}) skewX(${k}deg)`;
+const osc = (n, f) => [T(), ...Array.from({ length: n }, (_, i) => f(i % 2 ? -1 : 1)), T()];
+const rot = (a, n) => osc(n, s => T(0, 0, a * s));
+const shk = (x, n) => osc(n, s => T(x * s));
+const skw = (k, n) => osc(n, s => T(0, 0, 0, 1, 1, k * s));
+const bob = (y, n) => osc(n * 2, s => s > 0 ? T(0, y) : T());
+const hold = f => [T(), f, f, T()];
+const PARTS = { rig: '#rig', head: '#awake .head', tail: '#awake .tail', earL: '#awake .ear:not(.right)', earR: '#awake .ear.right', eyes: '#awake .eyes', armL: '#armL', armR: '#armR' };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const wait = a => Promise.all([].concat(a).map(x => x.finished.catch(() => {})));
+const an = (k, f, ms, o) => document.querySelector(PARTS[k]).animate(f.map(t => ({ transform: t, easing: 'ease-in-out' })), { duration: ms, ...o });
+const go = (k, f, ms, o) => { const a = an(k, f, ms, { fill: 'forwards', ...o }); kept.push(a); return wait(a); };
+const tween = (ms, f) => new Promise(res => {
+  const t0 = performance.now();
+  const s = n => { const p = Math.min(1, (n - t0) / (calm ? 1 : ms)); f(p * p * (3 - 2 * p)); if (p < 1) requestAnimationFrame(s); else res(); };
+  requestAnimationFrame(s);
+});
+const setFace = (o, e) => {
+  $('mouth').classList.toggle('hidden', o); $('mouth-open').classList.toggle('hidden', !o);
+  $('eyes-open').classList.toggle('hidden', e); $('eyes-happy').classList.toggle('hidden', !e);
+};
+const px = v => { $('pupils').style.transform = v; };
+
+/* лапки: рисуем от плеча до точки (почти как IK) */
+const SH = [[47, 90], [73, 90]], REST = [[46, 109], [74, 109]], tips = [[46, 109], [74, 109]];
+function armTo(i, x, y) {
+  const g = $(i ? 'armR' : 'armL'), [sx, sy] = SH[i], o = i ? 7 : -7;
+  g.firstElementChild.setAttribute('d', `M${sx} ${sy}Q${(sx + x) / 2 + o} ${(sy + y) / 2 + 3} ${x} ${y}`);
+  g.lastElementChild.setAttribute('transform', `translate(${x} ${y})`);
+  tips[i] = [x, y];
+}
+const tweenArms = (to, ms) => {
+  const from = tips.map(t => t.slice());
+  return tween(ms, e => [0, 1].forEach(i => armTo(i, from[i][0] + (to[i][0] - from[i][0]) * e, from[i][1] + (to[i][1] - from[i][1]) * e)));
+};
+REST.forEach(([x, y], i) => armTo(i, x, y));
+
+/* 40 анимаций: [мс, {часть: кадры}, флаги: c — вращение от центра, a — лапки, o — рот, e — глаза закрыты, h — сердечки] */
+const ANIMS = {
+  'Прыжок': [700, { rig: [T(), T(0, -28, 0, .96, 1.06), T(0, 0, 0, 1.06, .92), T()] }, 'h'],
+  'Двойной прыжок': [1100, { rig: [T(), T(0, -20), T(), T(0, -26), T(0, 2, 0, 1.06, .92), T()] }],
+  'Присел': [800, { rig: hold(T(0, 3, 0, 1.1, .84)), tail: rot(16, 2) }],
+  'Потянулся': [1500, { rig: hold(T(0, -3, 0, .94, 1.12)), head: hold(T(0, 0, -8)), tail: hold(T(0, 0, -24)) }, 'e'],
+  'Выгнул спинку': [1300, { rig: hold(T(0, 2, 0, 1.07, .9)), head: hold(T(0, 2, 7)), tail: hold(T(0, 0, -30)) }],
+  'Покачался': [1300, { rig: rot(5, 4), head: rot(6, 4) }],
+  'Танцует': [1600, { rig: osc(8, s => T(s * 2, s > 0 ? -5 : 0, s * 5)), head: rot(10, 6), tail: rot(26, 8) }],
+  'Виляет попой': [1000, { rig: skw(8, 6), tail: rot(30, 6) }],
+  'Кувырок': [900, { rig: [T(), T(0, -22, 180), T(0, 0, 360)] }, 'c'],
+  'Сальто назад': [1000, { rig: [T(), T(0, -36, -180), T(0, 0, -360)] }, 'c'],
+  'Дрожит': [700, { rig: shk(1.6, 10) }],
+  'Отряхнулся': [900, { rig: rot(9, 6), head: rot(14, 6) }],
+  'Крадётся': [1300, { rig: hold(T(0, 4, 3, 1.04, .88)), head: hold(T(3, 2, 4)), tail: rot(10, 3) }],
+  'Любопытный наклон': [1100, { head: hold(T(0, 0, 16)) }],
+  'Кивает': [800, { head: bob(4, 2) }],
+  'Мотает головой': [800, { head: rot(13, 4) }],
+  'Оглядывается': [1800, { head: [T(), T(-4, 0, -15), T(-4, 0, -15), T(4, 0, 15), T(4, 0, 15), T()] }],
+  'Ушки-локаторы': [1400, { earL: rot(18, 4), earR: rot(-18, 4) }],
+  'Прислушивается': [1500, { earL: hold(T(0, 0, -14)), earR: hold(T(0, 0, 10)), head: hold(T(0, 0, 6)) }],
+  'Чихнул': [900, { head: [T(), T(0, -3, -10), T(0, 6, 8), T()], rig: [T(), T(0, 0, 0, .98, 1.03), T(0, 2, 0, 1.05, .93), T()] }, 'o'],
+  'Зевнул': [1800, { head: hold(T(0, -2, -12)), rig: hold(T(0, -2, 0, .97, 1.05)) }, 'oe'],
+  'Моргает': [600, { eyes: [T(), T(0, 0, 0, 1, .1), T(), T(0, 0, 0, 1, .1), T()] }],
+  'Щурится от радости': [1400, { head: rot(5, 3) }, 'e'],
+  'Удивился': [900, { rig: [T(), T(0, -8, 0, .96, 1.1), T()], earL: hold(T(0, 0, -8)), earR: hold(T(0, 0, 8)) }, 'o'],
+  'Косится': [1200, { head: hold(T(5, 0, 6, .95)) }],
+  'Хвост-пропеллер': [900, { tail: [T(), T(0, 0, 180), T(0, 0, 360)] }],
+  'Вильнул хвостом': [900, { tail: rot(28, 5) }],
+  'Хвост трубой': [1200, { tail: hold(T(0, 0, -38)), rig: hold(T(0, -2, 0, .98, 1.03)) }],
+  'Машет лапкой': [1400, { armR: [T(), T(0, 0, -140), T(0, 0, -165), T(0, 0, -140), T(0, 0, -165), T(0, 0, -140), T()] }, 'ah'],
+  'Хлопает': [1000, { armL: osc(6, s => s > 0 ? T(0, 0, -38) : T()), armR: osc(6, s => s > 0 ? T(0, 0, 38) : T()) }, 'a'],
+  'Обнимашки': [1600, { armL: [T(), T(0, 0, 100), T(0, 0, 100), T(0, 0, -30), T(0, 0, -30), T()], armR: [T(), T(0, 0, -100), T(0, 0, -100), T(0, 0, 30), T(0, 0, 30), T()] }, 'ah'],
+  'Ура!': [1100, { rig: [T(), T(0, -22, 0, .96, 1.06), T(0, 0, 0, 1.05, .93), T()], armL: hold(T(0, 0, 165)), armR: hold(T(0, 0, -165)) }, 'aoh'],
+  'Лапки к сердцу': [1500, { armL: hold(T(0, 0, -55)), armR: hold(T(0, 0, 55)), head: hold(T(0, 0, -7)) }, 'ahe'],
+  'Умывается': [1600, { armR: [T(), T(0, 0, -150), T(0, 0, -165), T(0, 0, -150), T(0, 0, -165), T()], head: rot(6, 4) }, 'ae'],
+  'Потирает лапки': [1000, { armL: osc(6, s => T(0, 0, -26 - 5 * s)), armR: osc(6, s => T(0, 0, 26 + 5 * s)) }, 'a'],
+  'Боксирует': [1100, { armL: [T(), T(0, 0, -75), T(), T(0, 0, -75), T(), T()], armR: [T(), T(), T(0, 0, 75), T(), T(0, 0, 75), T()] }, 'a'],
+  'Дирижирует': [1800, { armL: rot(40, 6), armR: rot(-40, 6), head: rot(5, 3) }, 'a'],
+  'Сдаюсь': [1200, { armL: hold(T(0, 0, 170)), armR: hold(T(0, 0, -170)), head: hold(T(0, 0, 10)) }, 'a'],
+  'Воздушный поцелуй': [1400, { armR: [T(), T(0, 0, -165), T(0, 0, -165), T(0, 0, -120), T()], head: hold(T(0, 0, -8)) }, 'aeh'],
+  'Поклон': [1300, { rig: hold(T(0, 4, 10, 1, .96)), head: hold(T(0, 3, 8)) }]
+};
+
+/* реалистичные повороты: сначала глаза, потом голова, потом корпус, хвост и уши догоняют */
+async function lookTo(d) {
+  px(`translate(${d * 3}px,0)`);
+  await wait([
+    an('head', hold(T(d * 5, 0, d * 11, .93)), 1500),
+    an('rig', hold(T(d, 0, d * 3, .97, 1, -d * 4)), 1400, { delay: 160 }),
+    an('tail', hold(T(0, 0, -d * 22)), 1400, { delay: 260 }),
+    an('earL', hold(T(0, 0, d * 8)), 1300, { delay: 320 }),
+    an('earR', hold(T(0, 0, d * 8)), 1300, { delay: 320 })
+  ]);
+  px('');
+}
+function pir(ms, up, o) {   // оборот на 360°: морда → спина → морда
+  const cat = $('awake'), y = -up, c = o && o.fill ? T(0, 2, 0, 1.08, .88) : T();
+  setTimeout(() => cat.classList.add('back'), ms / 3);
+  setTimeout(() => cat.classList.remove('back'), ms * 2 / 3);
+  return an('rig', [c, T(0, y * .7, 0, .8, 1.1, -6), T(0, y, 0, .06, 1.05), T(0, y), T(0, y, 0, .06, 1.05), T(0, y * .6, 0, .8, 1.1, 6), c], ms, o);
+}
+async function backTurn() {
+  const cat = $('awake'), d = Math.random() < .5 ? 1 : -1, mine = [];
+  const st = (k, f, ms) => { const a = an(k, f, ms, { fill: 'forwards' }); mine.push(a); return wait(a); };
+  await st('head', [T(), T(d * 6, 0, d * 18, .9)], 260);
+  await st('rig', [T(), T(d * 2, 0, 0, .55, 1, -d * 8), T(0, 0, 0, .06)], 380);
+  cat.classList.add('back');
+  await st('rig', [T(0, 0, 0, .06), T(0, 0, 0, .6, 1, d * 6), T()], 380);
+  await wait(an('tail', rot(16, 4), 900));
+  await st('rig', [T(), T(-d * 2, 0, 0, .55, 1, d * 8), T(0, 0, 0, .06)], 380);
+  cat.classList.remove('back');
+  await st('rig', [T(0, 0, 0, .06), T(0, 0, 0, .6, 1, -d * 6), T()], 380);
+  await st('head', [T(d * 6, 0, d * 18, .9), T()], 260);
+  mine.forEach(a => a.cancel());
+}
+const TURNS = { 'Повернул голову влево': () => lookTo(-1), 'Повернул голову вправо': () => lookTo(1), 'Развернулся спиной': backTurn, 'Пируэт на 360°': () => wait(pir(1100, 36)) };
+const NAMES = [...Object.keys(ANIMS), ...Object.keys(TURNS)];
+
+async function play(name) {
+  if (busy || loving || sleeping || waking || calm) return;
+  busy = true;
+  const cat = $('awake'), rig = $('rig');
+  let fl = '';
+  try {
+    if (TURNS[name]) await TURNS[name]();
+    else {
+      const [ms, tr, f = ''] = ANIMS[name];
+      fl = f;
+      if (fl.includes('c')) rig.style.transformOrigin = '60px 80px';
+      if (fl.includes('a')) cat.classList.add('arms');
+      if (/[oe]/.test(fl)) setFace(fl.includes('o'), fl.includes('e'));
+      await wait(Object.entries(tr).map(([k, v]) => an(k, v, ms)));
+      if (fl.includes('h') && !loving) { const b = cat.getBoundingClientRect(); hearts(b.left + b.width / 2, b.top + b.height * .3, 8); }
+    }
+  } catch (e) {}
+  if (!loving) { rig.style.transformOrigin = ''; cat.classList.remove('arms'); if (/[oe]/.test(fl)) setFace(false, false); }
+  busy = false;
+}
+$('trick-btn').onclick = () => {
+  if (busy || loving) return;
+  if (sleeping) { awakeUntil = Date.now() + 60000; setSleep(false); }
+  const name = NAMES[trick++ % NAMES.length];
+  say(`${(trick - 1) % NAMES.length + 1}/${NAMES.length}: ${name}`);
+  play(name);
+};
+setInterval(() => {
+  if (!document.hidden && !sleeping && Math.random() < .6 && !document.querySelector('.modal.show')) play(pick('anim', NAMES));
+}, 13000);
+
+/* ---------- 10 нажатий: пируэт, встаёт на задние лапки и рисует сердечко на «стекле» ---------- */
+const STAND = T(0, -18, 0, .96, 1.07);
+async function drawOnGlass() {
+  const L = $('gl-l'), R = $('gl-r'), len = L.getTotalLength(), head = document.querySelector('#awake .head'), cat = $('awake');
+  [L, R].forEach(p => { p.style.strokeDasharray = len; p.style.strokeDashoffset = len; });
+  const at = (i, d) => { const p = (i ? R : L).getPointAtLength(d); return [p.x * .4 + 20, p.y * .4 + 51]; };
+  await tweenArms([at(0, 0), at(1, 0)], 350);          // лапки тянутся к верхней точке
+  cat.classList.add('draw');
+  await tween(2700, e => {                              // рисуют сверху вниз
+    L.style.strokeDashoffset = R.style.strokeDashoffset = len - len * e;
+    armTo(0, ...at(0, len * e)); armTo(1, ...at(1, len * e));
+    px(`translate(0,${1.2 + e * 1.6}px)`);
+    head.style.transform = `translateY(${e * 3}px) rotate(${Math.sin(e * 18) * 2.5}deg)`;
+  });
+}
+async function loveShow() {
+  loving = true;
+  const cat = $('awake'), rig = $('rig');
+  cat.getAnimations({ subtree: true }).filter(a => !a.animationName).forEach(a => a.cancel());
+  rig.style.transformOrigin = '';
+  cat.classList.remove('jump', 'purr');
+  cat.classList.add('act');
+  $('bubble').classList.remove('show');
+  setFace(false, false);
+  clearTimeout(watchdog);
+  watchdog = setTimeout(() => loving && closeLove(), 25000);
+  try {
+    await go('rig', [T(), T(0, 3, 0, 1.1, .84)], 250);                              // присел
+    kept.push(pir(1150, 46, { fill: 'forwards' }));                                  // прыжок и оборот
+    await sleep(1150);
+    cat.classList.add('stand', 'arms');
+    go('tail', [T(), T(0, 0, -30)], 500); go('head', [T(), T(0, -2, -6)], 500);
+    await go('rig', [T(0, 3, 0, 1.1, .84), T(0, -20, 0, .94, 1.1), STAND], 500);   // встал на задние лапки
+    await sleep(100);
+    await drawOnGlass();
+    tweenArms([[38, 38], [82, 38]], 450);                                            // лапки вверх
+    await go('rig', [STAND, T(0, -30, 0, .94, 1.1), STAND], 450);
+    finishHeart();
+  } catch (e) { closeLove(); }
+}
+function finishHeart() {
+  $('love-wrap').style.opacity = 1;
+  $('love-txt').classList.add('on');
+  $('love').classList.add('show');
+  hearts(innerWidth / 2, innerHeight * .55, 26, ['🍬', '🍭', '💖', '✨', '🍬']);
+  success();
+  loveTimer = setTimeout(closeLove, 7000);
+}
+async function sitDown() {
+  const cat = $('awake');
+  cat.classList.remove('stand', 'draw');
+  kept.splice(0).forEach(a => a.cancel());
+  an('rig', [STAND, T()], 500); an('tail', [T(0, 0, -30), T()], 500); an('head', [T(0, -2, -6), T()], 500);
+  document.querySelector('#awake .head').style.transform = '';
+  px('');
+  await tweenArms(REST, 450);
+  cat.classList.remove('arms', 'act', 'back');
+}
+function closeLove() {
+  clearTimeout(loveTimer); clearTimeout(watchdog);
+  if (!loving) return;
+  loving = false;
+  $('love').classList.remove('show');
+  $('love-wrap').style.opacity = 0;
+  $('love-txt').classList.remove('on');
+  sitDown().catch(() => {});
+  say('Вы самая лучшая пара! Мур 🍬💕');
+}
+$('love').onclick = closeLove;
+
+/* ---------- +600 новых реплик: «вступление» × «фраза» ---------- */
+(() => {
+  const intro = ['Мур!', 'Мяу!', 'Ой!', 'Знаете что?', 'Тсс… секретик:', 'Между нами:', 'Новость дня:', 'Кстати,', 'Хочу сказать:', 'Слушайте,'];
+  const end = ['💕', '🥰', '🐾', '✨', '😻', '🌸', '💖', '🍬', '☁️', '🧸', '😽', '🌷'];
+  const body = [
+    'вы — самое тёплое место в моём мире', 'я так люблю, когда вы рядом', 'от вашей улыбки у меня хвост сам виляет',
+    'вы пахнете счастьем и немножко печеньем', 'мне с вами уютнее, чем в самом мягком пледе', 'я бы мурчал для вас целый день',
+    'вы — моя любимая пара на всём свете', 'когда вы вместе, у меня шерсть искрится от радости', 'обнимитесь покрепче — котик так велел',
+    'вы друг у друга — лучшее, что случалось', 'я слежу, чтобы вам обоим было хорошо', 'ваша любовь греет сильнее батареи',
+    'вы так красиво смеётесь вдвоём', 'я берегу ваше счастье, как миску со сливками', 'вы мои самые любимые человеки',
+    'с вами даже понедельник пахнет вкусняшками', 'я бы отдал вам свою последнюю рыбку', 'вы как два тёплых лучика, которые нашли друг друга',
+    'всё будет хорошо, пока вы вместе', 'я так горжусь вами обоими', 'ваши объятия — моё любимое зрелище',
+    'вы делаете этот мир мягче и добрее', 'мне нравится, как вы смотрите друг на друга', 'я загадал желание: пусть вы всегда будете рядом',
+    'вы — моя любимая сказка перед сном', 'пусть сегодня у вас будет много нежности', 'я бы свернулся клубочком у вас на сердце',
+    'вы лучшая команда, которую я знаю', 'приложите ладошку к сердцу — там живёт ваш общий котик', 'мур-мур — это значит «я вас обожаю»',
+    'я каждое утро проверяю, не пора ли вас обнять', 'у вас получается любить красиво и по-настоящему', 'вы — моё любимое «мы»',
+    'ваша нежность дороже всех сливок на свете', 'я приготовил для вас целую гору мурчания', 'рядом с вами хочется потянуться и улыбнуться',
+    'вы согреваете даже самые холодные вечера', 'мне кажется, звёзды завидуют вашей любви', 'вы как тёплое молоко с мёдом — просто идеально',
+    'я бы подарил вам все облака, но их слишком много', 'каждый ваш день — маленький праздник', 'вы так мило держитесь за руки',
+    'ваш общий смех — моя любимая музыка', 'я выучил вас наизусть и всё равно люблю', 'сегодня отличный день, чтобы поцеловаться',
+    'вы умеете делать обычные дни волшебными', 'я приношу вам удачу, а вы мне — вкусняшки', 'вместе вы — целая вселенная уюта',
+    'я мурлычу в такт вашим сердцам', 'ваши тёплые руки — лучшее место на свете', 'вы — два сердечка, которые бьются в такт',
+    'мне так повезло быть вашим котиком', 'не забывайте говорить друг другу «люблю»', 'вам так идёт быть счастливыми',
+    'я верю в вас, как в полную миску', 'вы — лучшее, что случилось с этим приложением', 'пусть вам сегодня приснятся самые добрые сны',
+    'я заметил, как вы друг другу улыбаетесь, и растаял', 'вы — мой любимый повод помурлыкать', 'ваша любовь такая же мягкая, как мои лапки'
+  ];
+  intro.forEach((a, i) => body.forEach((b, j) => {
+    const text = /[!?]$/.test(a) ? b[0].toUpperCase() + b.slice(1) : b;
+    phrases.day.push(`${a} ${text} ${end[(i * 5 + j) % end.length]}`);
+  }));
+})();
 $('sleeping').onclick = () => {
   waking = true;
   awakeUntil = Date.now() + 60000;
