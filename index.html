@@ -2718,7 +2718,8 @@ setInterval(refresh, 5000);
   R.setPixelRatio(ratio); R.domElement.id = 'cat3d'; area.appendChild(R.domElement);
   const scene = new T3.Scene(), cam = new T3.PerspectiveCamera(26, 1, .1, 60);
   cam.position.set(0, 2.4, 13); cam.lookAt(0, 2, 0);
-  scene.add(new T3.HemisphereLight(0xffffff, 0x8a6a9a, .95));
+  scene.add(new T3.HemisphereLight(0xffffff, 0x8a6a9a, .85));
+[[0xff8fd0, .65, -4], [0x8fc8ff, .45, 4]].forEach(([c, i, px]) => { const l = new T3.DirectionalLight(c, i); l.position.set(px, 3, -4); scene.add(l); });
   const sun = new T3.DirectionalLight(0xfff0e0, .45); sun.position.set(3, 5, 5); scene.add(sun);
   const V = (x, y, z) => new T3.Vector3(x, y, z), X = x => (x - 60) / 30, Y = y => (120 - y) / 30;
   const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim() || '#f6a04d';
@@ -2849,7 +2850,7 @@ setInterval(refresh, 5000);
     const eyeCol = (p, k) => css('--' + p + k);
     eyes = []; happyEyes = []; sleepEyes = [];
     [[42, 'e', -1], [78, 'f', 1]].forEach(([x, p, s]) => {
-      const e = new T3.Group(); e.position.set(X(x), Y(58.5), .99); e.rotation.y = s * .2; e.scale.set(1.14, 1.14, 1.05); head.add(e); eyes.push(e);
+      const e = new T3.Group(); e.position.set(X(x), Y(58.5), .99); e.rotation.y = s * .2; e.scale.set(1.27, 1.27, 1.1); head.add(e); eyes.push(e);
       orb(e, M('#2b1b25'), 0, .02, -.035, .39, .435, .12);
       orb(e, B('#ffffff'), 0, 0, 0, .36, .405, .14);
       const ig = new T3.SphereGeometry(1, 32, 24), pos = ig.attributes.position, col = [], c1 = new T3.Color(eyeCol(p, 1)), c2 = new T3.Color(eyeCol(p, 2)), c3e = new T3.Color(eyeCol(p, 3));
@@ -2959,7 +2960,7 @@ if (hat === 'antlers') [-1, 1].forEach(s => { const m = M('#b9804f'); tube(head,
   const zzz = [0, 1, 2].map(() => { const g = new T3.Group(), m = B('#ffffff'); [[0, .1, 0], [0, -.1, 0], [0, 0, .8]].forEach(([x, y, r]) => { const o = add(g, G.box, m, x, y, 0); o.scale.set(r ? .28 : .22, .045, .045); o.rotation.z = r; }); scene.add(g); return g; });
 
   /* ---- анимации: длительность в секундах ---- */
-  const DUR = { stretch: 3.4, sniff: 2.4, shake: 1.3, wave: 2.6, lick: 3.6, yawn: 2.8, tilt: 2.8, knead: 3.2, hop: 1.5, dance: 3.6, yarn: 5 };
+  const DUR = { stretch: 3.4, sniff: 2.4, shake: 1.3, wave: 2.6, lick: 3.6, yawn: 2.8, tilt: 2.8, knead: 3.2, hop: 1.5, dance: 3.6, yarn: 5, spin: 1.5, wiggle: 2.2, cheer: 2.4 };
   let act = '', T = 0, clock = 0, nextIdle = 4, joy = 0, fishT = 0, yaw = 0, down = null, lookX = 0, lookY = 0, lookAt = -9;
   const start = a => { act = a; T = 0; };
   const toy = (icon, label, fn) => { const b = h('button', '', icon); b.title = label; b.setAttribute('aria-label', label); b.onclick = () => { if (loving || sleeping) return; fn(); buzz(); }; toys.appendChild(b); };
@@ -2988,7 +2989,7 @@ if (hat === 'antlers') [-1, 1].forEach(s => { const m = M('#b9804f'); tube(head,
   // пружины дают инерцию и мягкий «доворот», как у живого кота
   const SPRING = { hx: [70, 13], hy: [70, 13], hz: [55, 11], rz: [60, 12], tail: [28, 6], ny: [90, 14], a0: [95, 14], a1: [95, 14], o0: [85, 12], o1: [85, 12], p0: [130, 17], p1: [130, 17], ear: [110, 9], sq: [150, 11] }, vel = {};
   let lastIdle = '', flickAt = 4, flick = 0, slowAt = 7, slowT = 0;
-  const pickIdle = () => { const a = ['lick', 'yawn', 'tilt', 'knead', 'wave', 'stretch', 'sniff', 'shake'].filter(x => x !== lastIdle); return lastIdle = a[Math.random() * a.length | 0]; };
+  const pickIdle = () => { const a = ['lick', 'yawn', 'tilt', 'knead', 'wave', 'stretch', 'sniff', 'shake', 'spin', 'wiggle', 'cheer'].filter(x => x !== lastIdle); return lastIdle = a[Math.random() * a.length | 0]; };
   let petted = 0, px = 0, py = 0;
 area.addEventListener('pointerdown', e => { px = e.clientX; py = e.clientY; });
 area.addEventListener('pointermove', e => {
@@ -3015,7 +3016,7 @@ function frame(ms) {
     const zz = sleeping && !loving;
     if (zz || loving) act = '';
     if (act) { T += dt; if (T > DUR[act]) act = ''; }
-    joy = Math.max(0, joy - dt); fishT = Math.max(0, fishT - dt); if (!down) yaw *= Math.exp(-dt * 1.5);
+    joy = Math.max(0, joy - dt); fishT = Math.max(0, fishT - dt); if (!down) { if (Math.abs(yaw) > 3.15) yaw -= Math.sign(yaw) * 6.2832; yaw *= Math.exp(-dt * 1.5); }
     if (!act && !zz && !loving && !joy && t > nextIdle) { start(pickIdle()); nextIdle = t + 5 + Math.random() * 6; }
     if (t > glanceAt) { glanceAt = t + 1.5 + Math.random() * 3; glance = (Math.random() - .5) * .7; }
     if (t > blinkAt) { blinkT = .13; blinkAt = t + (Math.random() < .2 ? .28 : 2 + Math.random() * 4); }
@@ -3037,7 +3038,10 @@ function frame(ms) {
     if (act === 'knead') { g.p0 = Math.max(0, Math.sin(T * 6)) * k; g.p1 = Math.max(0, -Math.sin(T * 6)) * k; g.hx = .12 * k; g.eye = .07; }
     if (act === 'hop') { const u = clamp((T - .25) / .8); g.hop = u > 0 && u < 1 ? Math.sin(u * Math.PI) * .7 : 0; g.sq = T < .25 || (T > 1.05 && T < 1.25) ? .12 : -.05 * (g.hop > 0); }
     if (act === 'dance') { g.rz = Math.sin(T * 5) * .12 * k; g.hz = -g.rz * 1.6; g.hop = Math.abs(Math.sin(T * 5)) * .1 * k; g.a0 = g.a1 = k; g.o0 = 1.8 + Math.sin(T * 5) * .5; g.o1 = 1.8 - Math.sin(T * 5) * .5; }
-    if (act === 'yarn') {
+    if (act === 'spin') { const u = Math.min(1, T / DUR.spin); yaw = u * u * (3 - 2 * u) * 6.2832; g.hop = Math.sin(u * Math.PI) * .55; g.a0 = g.a1 = k; g.o0 = g.o1 = 1.9; g.eye = .07; }
+if (act === 'wiggle') { g.rz = Math.sin(T * 11) * .08 * k; g.hz = -g.rz; g.sq = -.08 * k; g.hx = .14 * k; g.tail = Math.sin(T * 11) * .6 * k; }
+if (act === 'cheer') { g.hop = Math.abs(Math.sin(T * 6)) * .22 * k; g.a0 = g.a1 = k; g.o0 = g.o1 = 2.3 + Math.sin(T * 12) * .25; g.mouth = .6 * k; g.hz = Math.sin(T * 6) * .1 * k; }
+if (act === 'yarn') {
       yarn.visible = true;
       const roll = smooth(T / 1.2) * smooth((DUR.yarn - T) / 1), hit = T > 1.2 && T < 4 ? Math.sin((T - 1.2) * 6.7) : 0;
       yarn.position.set(3.4 - roll * 2.3 + Math.max(0, hit) * .35, .2, 1.45); yarn.rotation.z = yarn.position.x * -3.7;
@@ -3075,7 +3079,7 @@ const sp = SPRING[n];
     earsG.forEach((e, i) => { const s = i ? -1 : 1; e.rotation.z = s * (spread + P.ear * .3) + (twitchT > 0 && twitchE === i ? Math.sin(twitchT * 18) * .16 : 0); e.rotation.x = -P.ear * .4; e.rotation.y = P.hy * .25 + Math.sin(t * .9 + i * 2.6) * .07; });
     const shut = !happy && P.eye < .25;
 sleepEyes.forEach(e => e.visible = shut);
-eyes.forEach(e => { e.visible = !happy && !shut; e.scale.y = P.eye * 1.14; }); happyEyes.forEach(e => e.visible = happy);
+eyes.forEach(e => { e.visible = !happy && !shut; e.scale.y = P.eye * 1.27; }); happyEyes.forEach(e => e.visible = happy);
     mouth.visible = P.mouth > .05; mouth.scale.set(1, Math.max(.1, P.mouth), 1);
 
     zzz.forEach((o, i) => { o.visible = zz; const q = (t * .25 + i / 3) % 1; o.position.set(1.1 + q * .8, 2 + q * 1.6, .8); o.scale.setScalar(Math.sin(q * Math.PI) * 1.1); });
@@ -3503,5 +3507,67 @@ document.getElementById('fun-btn').onclick = async () => {
 #fun .g button:nth-child(2){animation-delay:.07s}#fun .g button:nth-child(3){animation-delay:.14s}#fun .g button:nth-child(4){animation-delay:.21s}
 #fun .w>button{width:100%;margin-top:14px}
 </style>
+<button id="dk-btn" aria-label="Дурак">🃏</button>
+<style>
+#dk-btn{position:fixed;top:calc(110px + env(safe-area-inset-top));left:12px;z-index:60;width:42px;height:42px;padding:0;border-radius:50%;font-size:20px;border:1px solid #fff3;background:#2a1640cc}
+#dk{position:fixed;inset:0;z-index:200;overflow:hidden;color:#fff;text-align:center;background:radial-gradient(circle at 50% 45%,#2f8f6b,#0d3b36 60%,#071c22);display:flex;flex-direction:column;padding:calc(56px + env(safe-area-inset-top)) 10px calc(16px + env(safe-area-inset-bottom));box-sizing:border-box}
+#dk .r{display:flex;justify-content:center;flex-wrap:wrap;gap:8px}
+#dk .mid{flex:1;align-content:center;align-items:center;gap:22px 16px}
+#dk .c{width:58px;height:84px;border-radius:10px;background:linear-gradient(160deg,#fff,#f1e9f5);color:#1d1030;border:0;padding:0;font:700 20px/1.3 system-ui;box-shadow:0 6px 14px #0007;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none}
+#dk .c.red{color:#e0245e}#dk .c.tr{box-shadow:0 0 0 3px #ffd36e,0 6px 14px #0007}#dk .c.new{animation:deal .45s cubic-bezier(.2,1.3,.4,1) backwards}
+#dk .back{width:34px;height:50px;margin-left:-14px;border-radius:7px;background:repeating-linear-gradient(45deg,#ff5f98 0 5px,#b23a86 5px 10px);border:2px solid #fff}
+#dk .pair{position:relative;width:76px;height:102px}#dk .pair .c{position:absolute;left:0;top:0}#dk .pair .c+.c{left:18px;top:18px;rotate:8deg}
+#dk .act{font:600 16px system-ui;color:#fff;background:#ffffff26;border:1px solid #fff5;border-radius:999px;padding:12px 26px;margin:10px 4px}
+@keyframes deal{from{opacity:0;transform:translateY(-140px) rotate(-25deg) scale(.6)}}
+</style>
+<script>
+document.getElementById('dk-btn').onclick = () => {
+  const box = document.createElement('div'); box.id = 'dk'; box.className = 'modal show'; box.style.cssText = 'display:flex';
+  document.body.appendChild(box);
+  const el = (cls, text, tag = 'div') => { const e = document.createElement(tag); e.className = cls; if (text) e.textContent = text; return e; };
+  const S4 = ['♠', '♣', '♦', '♥'], R9 = ['6', '7', '8', '9', '10', 'В', 'Д', 'К', 'Т'];
+  let game, shown = '', busy = false, timer, seen = new Set();
+  const call = async body => {
+    try {
+      const r = await fetch(API + 'durak', { method: 'POST', headers: { Authorization: 'tma ' + tg.initData, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      if (!r.ok) throw 0;
+      game = (await r.json()).game; draw();
+    } catch (e) { shown = ''; draw('Нет связи. Открой приложение кнопкой в боте и проверь воркер.'); }
+  };
+  const send = async body => { if (busy) return; busy = true; await call(body); busy = false; };
+  const button = (text, fn) => { const b = el('act', text, 'button'); b.onclick = fn; return b; };
+  const card = (c, tap) => {
+    const s = Math.floor(c / 9), b = el('c' + (s > 1 ? ' red' : '') + (s === game.trump ? ' tr' : '') + (seen.has(c) ? '' : ' new'), '', 'button');
+    b.append(el('', R9[c % 9], 'span'), el('', S4[s], 'span'));
+    seen.add(c); if (tap) b.onclick = () => send({ op: 'move', ver: game.ver, what: c });
+    return b;
+  };
+  const draw = error => {
+    const key = JSON.stringify(game);
+    if (!error && key === shown) return;
+    shown = error ? '' : key;
+    const top = el('r'), info = el(''), mid = el('r mid'), hint = el(''), acts = el('r'), hand = el('r'), close = button('Закрыть', () => { clearInterval(timer); box.remove(); });
+    if (error) mid.textContent = error;
+    else if (!game) { mid.textContent = 'Колода ждёт 🃏'; acts.append(button('Раздать карты', () => { seen.clear(); send({ op: 'new' }); })); }
+    else {
+      const open = game.table.some(p => p[1] === null);
+      for (let i = 0; i < Math.min(game.opp, 12); i++) top.append(el('back'));
+      info.textContent = 'Козырь ' + S4[game.trump] + ' · в колоде ' + game.deck;
+      game.table.forEach(([a, d]) => { const p = el('pair'); p.append(card(a)); if (d !== null) p.append(card(d)); mid.append(p); });
+      hint.textContent = game.over || (game.attacking ? (game.table.length ? 'Подкинь или жми «Бито»' : 'Твой ход ⚔️') : open ? 'Отбивайся 🛡' : 'Ждём соперника…');
+      if (game.over) acts.append(button('Ещё партию', () => { seen.clear(); send({ op: 'new' }); }));
+      else {
+        if (!game.attacking && open) acts.append(button('Беру', () => send({ op: 'move', ver: game.ver, what: 'take' })));
+        if (game.attacking && game.table.length && !open) acts.append(button('Бито ✅', () => send({ op: 'move', ver: game.ver, what: 'done' })));
+        game.hand.slice().sort((a, b) => (Math.floor(a / 9) === game.trump) - (Math.floor(b / 9) === game.trump) || a % 9 - b % 9).forEach(c => hand.append(card(c, true)));
+      }
+    }
+    acts.append(close);
+    box.replaceChildren(top, info, mid, hint, acts, hand);
+  };
+  call({ op: 'state' });
+  timer = setInterval(() => { if (!box.isConnected) clearInterval(timer); else if (!busy && !document.hidden) call({ op: 'state' }); }, 1800);
+};
+</script>
 </body>
 </html>
