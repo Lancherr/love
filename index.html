@@ -528,7 +528,6 @@ button{position:relative;overflow:hidden}
 
   <button class="primary" id="miss-btn">🥺 Я скучаю</button>
   <button class="primary" id="letter-btn">💌 Письмо для тебя</button>
-  <button id="today-btn">✨ Почему я тебя люблю</button>
   <button class="primary hidden" id="surprise-btn">🎁 Отправить сюрприз</button>
   <div class="row">
     <button id="settings-btn">🐱 Котик</button>
@@ -1034,7 +1033,7 @@ function applyState(d) {
   if (d.cat) S.cat = { ...DEF_CAT, ...d.cat };
   if (d.couple) S.couple = { ...DEF_COUPLE, ...d.couple };
   S.me = d.me || {}; S.partner = d.partner || {};
-  S.notes = d.notes || []; S.unread = d.unread || 0;
+  S.notes = d.notes || []; S.unread = d.unread || 0; S.used = d.used || []; S.her = !!d.her; S.capsules = d.capsules || [];
   S.bucket = d.bucket || []; S.dates = d.dates || []; S.fed = d.fed;
   if (!S.cat.name) S.cat.name = OUR.catName;
   renderAll();
@@ -1483,7 +1482,6 @@ function showPaper(title, text, e) {
   buzz();
 }
 $('letter-btn').onclick = e => showPaper('💌 Тебе', OUR.letter, e);
-$('today-btn').onclick = e => showPaper('Я люблю тебя…', pick('reason', OUR.reasons), e);
 $('settings-btn').onclick = () => openModal('cat-modal');
 $('style-btn').onclick = () => openModal('style-modal');
 document.querySelectorAll('.modal').forEach(m => m.onclick = e => {
@@ -1861,28 +1859,42 @@ $('file').onchange = e => {
 /* ===== v4: вступление и музыка ===== */
 (() => {
   const rnd = (a, b) => a + Math.random() * (b - a);
-  // ---- красивое вступление ----
+  // ---- вступление: из искр складывается ёлка (20.12–02.01) или сердце ----
   if (!calm && store.get('intro') !== '0') {
-    const root = document.documentElement.style;
-    root.setProperty('--io', '2.5s');
-    const el = h('div'); el.id = 'intro';
-    el.innerHTML = '<div class="ring2"></div><svg viewBox="0 0 200 180"><path class="hp" d="M100 165C40 120 15 85 15 58C15 32 35 18 58 18C78 18 94 30 100 48C106 30 122 18 142 18C165 18 185 32 185 58C185 85 160 120 100 165Z"/><path class="hf" d="M100 165C40 120 15 85 15 58C15 32 35 18 58 18C78 18 94 30 100 48C106 30 122 18 142 18C165 18 185 32 185 58C185 85 160 120 100 165Z"/></svg>';
-    const t = h('div', 'it');
-    [...'Наша история'].forEach((c, i) => { const sp = h('span', '', c === ' ' ? '\u00a0' : c); sp.style.animationDelay = (1.2 + i * .06) + 's'; t.appendChild(sp); });
-    el.append(t, h('div', 'is', (S.couple.title || OUR.couple)));
-    for (let i = 0; i < 26; i++) {
-      const p = h('div', 'ip', ['💖', '✨', '💕', '🌸', '💫'][i % 5]);
-      p.style.cssText = `left:${rnd(0, 100)}%;font-size:${rnd(14, 30)}px;opacity:${rnd(.5, 1)};animation-duration:${rnd(3, 5)}s;animation-delay:${rnd(0, 1.8)}s`;
-      el.appendChild(p);
-    }
+    const now = new Date(), m = now.getMonth(), d = now.getDate(), ny = (m === 11 && d >= 20) || (m === 0 && d <= 2);
+    const el = h('div'), cv = h('canvas'); el.id = 'opening'; if (ny) el.className = 'ny';
+    el.append(cv, h('b', '', ny ? (m === 0 ? 'С Новым годом, любимая!' : 'С наступающим, любимая!') : 'Наша история'),
+      h('span', '', ny ? 'пусть этот год будет нашим' : 'здесь живёт всё наше'));
     document.body.appendChild(el);
-    let done = false;
-    const end = () => {
-      if (done) return; done = true;
-      el.classList.add('out'); setTimeout(() => el.remove(), 1000);
-      hearts(innerWidth / 2, innerHeight * .45, 14); success();
+    const c = cv.getContext('2d'), W = innerWidth, H = innerHeight, dpr = Math.min(2, devicePixelRatio || 1), R = Math.min(W, H * .7);
+    cv.width = W * dpr; cv.height = H * dpr; c.scale(dpr, dpr);
+    const pts = Array.from({ length: 260 }, (_, i) => {
+      let x, y, col;
+      if (ny) {
+        if (i < 16) { const a = i / 16 * 6.283, q = i % 2 ? .02 : .055; x = Math.sin(a) * q; y = -.43 - Math.cos(a) * q; col = '#ffd76a'; }
+        else { const v = Math.sqrt(Math.random()), tier = (v * 3) % 1; x = rnd(-1, 1) * (v * .22 + tier * .16); y = -.36 + v * .72; col = i % 7 ? ['#4fd18b', '#2fae72', '#8ff0bb'][i % 3] : ['#ff5c7a', '#ffd76a', '#7ecbff'][i % 3]; }
+      } else {
+        const t = i / 260 * 6.283, q = i % 3 ? 1 : Math.sqrt(Math.random());
+        x = 16 * Math.sin(t) ** 3 / 44 * q; y = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) / 44 * q;
+        col = ['#ff758c', '#ff9ec0', '#ffd1e3'][i % 3];
+      }
+      return { x: W / 2 + x * R, y: H * .4 + y * R, sx: rnd(0, W), sy: rnd(0, H), col, wait: rnd(0, .7), r: rnd(1.4, 3.2) };
+    });
+    let done = false, t0 = 0;
+    const draw = ms => {
+      if (!el.isConnected) return;
+      t0 = t0 || ms; const t = (ms - t0) / 1000; c.clearRect(0, 0, W, H);
+      pts.forEach((p, i) => {
+        const k = Math.max(0, Math.min(1, (t - p.wait) / 1.4)), e = 1 - (1 - k) ** 3, beat = !ny && t > 2.2 ? 1 + Math.max(0, Math.sin(t * 6)) * .05 : 1;
+        const x = p.sx + (W / 2 + (p.x - W / 2) * beat - p.sx) * e, y = p.sy + (H * .4 + (p.y - H * .4) * beat - p.sy) * e;
+        c.globalAlpha = .65 + .35 * Math.sin(t * 5 + i); c.fillStyle = p.col; c.beginPath(); c.arc(x, y, p.r, 0, 6.3); c.fill();
+      });
+      if (ny) { c.fillStyle = '#fff'; c.globalAlpha = .7; for (let i = 0; i < 50; i++) { c.beginPath(); c.arc((i * 97 + Math.sin(t + i) * 14) % W, (i * 53 + t * (30 + i % 5 * 12)) % H, 1 + i % 3 * .6, 0, 6.3); c.fill(); } }
+      requestAnimationFrame(draw);
     };
-    el.onclick = end; setTimeout(end, 3300);
+    requestAnimationFrame(draw);
+    const end = () => { if (done) return; done = true; el.classList.add('out'); success(); hearts(W / 2, H * .4, 14); setTimeout(() => el.remove(), 800); };
+    el.onclick = end; setTimeout(end, 4300);
   }
 
   // ---- «Наше небо»: по звезде за каждый день вместе, всё вместе — сердце ----
@@ -2775,7 +2787,7 @@ setInterval(refresh, 5000);
   const earsG = [new T3.Group(), new T3.Group()]; let legs4 = [], spread = 0;
   sit.add(body); neckG.add(head); head.position.set(0, -1.4, 0); neckG.position.set(0, 1.4, 0);
   cat.add(sit, quad, neckG); scene.add(cat, bed, world, orbit, pal);
-  let eyes, happyEyes, arms, paws, blink = [], lights = [];
+  let eyes, happyEyes, sleepEyes = [], arms, paws, blink = [], lights = [];
   const look = () => window.LOOK || {};
   const xmas = () => { const d = new Date(); return (d.getMonth() === 11 && d.getDate() >= 20) || (d.getMonth() === 0 && d.getDate() <= 10); };
   const BULB = ['#ff4d6d', '#ffd54a', '#5ec8ff', '#6dff9a'];
@@ -2835,26 +2847,27 @@ setInterval(refresh, 5000);
 
     /* морда: полностью объёмная */
     const eyeCol = (p, k) => css('--' + p + k);
-    eyes = []; happyEyes = [];
+    eyes = []; happyEyes = []; sleepEyes = [];
     [[42, 'e', -1], [78, 'f', 1]].forEach(([x, p, s]) => {
-      const e = new T3.Group(); e.position.set(X(x), Y(57), .98); e.rotation.y = s * .2; head.add(e); eyes.push(e);
+      const e = new T3.Group(); e.position.set(X(x), Y(58.5), .99); e.rotation.y = s * .2; e.scale.set(1.14, 1.14, 1.05); head.add(e); eyes.push(e);
       orb(e, M('#2b1b25'), 0, .02, -.035, .39, .435, .12);
       orb(e, B('#ffffff'), 0, 0, 0, .36, .405, .14);
       const ig = new T3.SphereGeometry(1, 32, 24), pos = ig.attributes.position, col = [], c1 = new T3.Color(eyeCol(p, 1)), c2 = new T3.Color(eyeCol(p, 2)), c3e = new T3.Color(eyeCol(p, 3));
       for (let i = 0; i < pos.count; i++) { const t = (pos.getY(i) + 1) / 2, c = t < .5 ? c1.clone().lerp(c2, t * 2) : c2.clone().lerp(c3e, (t - .5) * 2); col.push(c.r, c.g, c.b); }
       ig.setAttribute('color', new T3.Float32BufferAttribute(col, 3));
       add(e, ig, cache.iris || (cache.iris = new T3.MeshBasicMaterial({ vertexColors: true })), -s * .015, -.025, .06).scale.set(.305, .355, .12);
-      orb(e, B('#0b0d1a'), -s * .015, -.01, .165, .155, .205, .035);
+      orb(e, B('#0b0d1a'), -s * .015, -.01, .165, .205, .258, .035);
       const sp = L.spark;
-      if (sp === 'heart') extr(e, B('#ffffff'), HEART, .07, .1, .19, .65); else if (sp === 'star') extr(e, B('#ffffff'), STAR, .08, .1, .19, .7); else if (sp === 'flake') flake(e, .08, .1, .22, .22); else orb(e, B('#ffffff'), .09, .12, .2, .095, .095, .03);
+      if (sp === 'heart') extr(e, B('#ffffff'), HEART, .07, .1, .19, .65); else if (sp === 'star') extr(e, B('#ffffff'), STAR, .08, .1, .19, .7); else if (sp === 'flake') flake(e, .08, .1, .22, .22); else orb(e, B('#ffffff'), .1, .13, .21, .12, .12, .03);
       orb(e, B('#ffffff'), -.1, -.13, .2, .045, .045, .02); orb(e, B('#ffffff'), .11, -.09, .195, .022, .022, .012);
       tube(e, M('#2b1b25'), [[-s * .36, .12, .06], [-s * .16, .39, .15], [s * .16, .41, .15], [s * .37, .2, .08], [s * .47, .3, .03]], .03);
-      happyEyes.push(tube(head, M('#2b1b25'), [[X(x - 9), Y(59), 1.02], [X(x), Y(51), 1.12], [X(x + 9), Y(59), 1.02]], .045));
+      sleepEyes.push(tube(head, M('#2b1b25'), [[X(x - 8), Y(57), 1.05], [X(x), Y(63), 1.13], [X(x + 8), Y(57), 1.05]], .034));
+happyEyes.push(tube(head, M('#2b1b25'), [[X(x - 9), Y(59), 1.02], [X(x), Y(51), 1.12], [X(x + 9), Y(59), 1.02]], .045));
     });
     const Z = 1.07;
     [-1, 1].forEach(s => {
       fur(head, [[ell(60 + s * 6.5, 73.5, .86, 9, 7, .19), belly, .025]]);
-      orb(head, M('#ff7894', { transparent: true, opacity: .45 }), X(60 + s * 29), Y(70), .9, .2, .11, .04).rotation.y = s * .5;
+      orb(head, M('#ff7894', { transparent: true, opacity: .68 }), X(60 + s * 29), Y(71), .92, .26, .15, .04).rotation.y = s * .5;
       [[70, 66], [75, 78]].forEach(([y1, y2]) => tube(head, B(css('--line')), [[X(60 + s * 26), Y(y1), .98], [X(60 + s * 38), Y((y1 + y2) / 2 - 1), 1.02], [X(60 + s * 52), Y(y2), .8]], .009));
       tube(head, B('#5a2e3c'), [[0, Y(72), Z + .09], [s * .07, Y(77), Z + .07], [s * .2, Y(75.5), Z + .02]], .018);
       const cx = X(60 + s * 30), cy = Y(72);
@@ -2864,8 +2877,8 @@ setInterval(refresh, 5000);
       if (L.face === 'snow') flake(head, cx, cy, .98, .3);
       if (L.face === 'mister') tube(head, M('#3a2418'), [[0, Y(75), 1.19], [s * .22, Y(80), 1.17], [s * .42, Y(79), 1.06], [s * .52, Y(73), .98]], .045);
     });
-    if (L.nose === 'rudolph') { orb(head, M('#ff2e3f', { emissive: '#661018', shininess: 100 }), 0, Y(69), 1.14, .17); orb(head, B('#ffffff'), -.05, Y(67), 1.3, .04); }
-    else extr(head, M('#f06a90', { shininess: 90 }), HEART, 0, Y(69), 1.1, L.nose === 'heart' ? .9 : .55);
+    if (L.nose === 'rudolph') { orb(head, M('#ff2e3f', { emissive: '#661018', shininess: 100 }), 0, Y(69), 1.13, .11); orb(head, B('#ffffff'), -.04, Y(67.5), 1.235, .026); }
+    else extr(head, M('#f06a90', { shininess: 90 }), HEART, 0, Y(69), 1.1, L.nose === 'heart' ? .85 : .46);
 
     /* ошейник, подвеска и то, что на шее */
     const col = ring(body, M(coll), 0, Y(89), 0, .76, .065); col.rotation.x = Math.PI / 2 + .12; col.scale.y = 1.2;
@@ -2901,7 +2914,7 @@ setInterval(refresh, 5000);
     if (ac === 'halo') ring(head, M('#ffe27a', { emissive: '#aa8800' }), 0, Y(-7), 0, .65, .075).rotation.x = Math.PI / 2 - .25;
     if (ac === 'crownf' || hat === 'garland') for (let i = 0; i < 13; i++) { const a = -1.3 + i * .216, x = Math.sin(a) * 1.3, y = Y(56) + Math.cos(a) * 1.22; if (hat === 'garland') { bulb(head, x, y, .55, i, .09); } else { const f = item('🌸'); f.position.set(x, y, .55); f.scale.setScalar(1.1); head.add(f); } }
     if (ac === 'ninja') { const n = ring(head, M('#e53950'), 0, Y(40), 0, 1.3, .12); n.rotation.x = Math.PI / 2; n.scale.y = .78; add(head, G.box, M('#c0c7d1', { shininess: 120 }), 0, Y(40), 1.13).scale.set(.5, .24, .08); [-.2, .25].forEach(r => { const t = add(head, G.box, M('#e53950'), 1.45, Y(44) + r, -.2); t.scale.set(.55, .14, .05); t.rotation.z = r; }); }
-    if (hat === 'antlers') [-1, 1].forEach(s => { const m = M('#9a6234'); tube(head, m, [[s * .2, Y(25), .45], [s * .36, Y(6), .48], [s * .46, Y(-13), .42]], .07); tube(head, m, [[s * .34, Y(8), .48], [s * .66, Y(-3), .5]], .052); tube(head, m, [[s * .42, Y(-4), .45], [s * .17, Y(-12), .48]], .048); });
+if (hat === 'antlers') [-1, 1].forEach(s => { const m = M('#b9804f'); tube(head, m, [[s * .28, Y(24), .42], [s * .4, Y(12), .46], [s * .42, Y(2), .42]], .085); tube(head, m, [[s * .39, Y(13), .45], [s * .56, Y(7), .46]], .065); orb(head, m, s * .42, Y(2), .42, .087); orb(head, m, s * .56, Y(7), .46, .067); });
     if (hat === 'antennae') [-1, 1].forEach(s => { tube(head, M('#4a3550'), [[s * .2, Y(24), .4], [s * .3, Y(2), .45], [s * .52, Y(-6), .45]], .028); extr(head, M('#ff4f7e'), HEART, s * .52, Y(-9), .45); });
     if (hat === 'beret') { const g = H(56, 23); g.rotation.z = .2; orb(g, M('#c2314f'), 0, .05, 0, .85, .27, .75); cyl(g, M('#c2314f'), 0, .35, 0, .03, .05, .2); }
     if (hat === 'cap') { const g = H(60, 27); orb(g, M('#4f8fe8'), 0, 0, 0, .78, .55, .72); orb(g, M('#2f68b8'), .12, .02, .75, .55, .06, .45); orb(g, M('#ffffff'), 0, .55, 0, .09); }
@@ -2946,7 +2959,7 @@ setInterval(refresh, 5000);
   const zzz = [0, 1, 2].map(() => { const g = new T3.Group(), m = B('#ffffff'); [[0, .1, 0], [0, -.1, 0], [0, 0, .8]].forEach(([x, y, r]) => { const o = add(g, G.box, m, x, y, 0); o.scale.set(r ? .28 : .22, .045, .045); o.rotation.z = r; }); scene.add(g); return g; });
 
   /* ---- анимации: длительность в секундах ---- */
-  const DUR = { wave: 2.6, lick: 3.6, yawn: 2.8, tilt: 2.8, knead: 3.2, hop: 1.5, dance: 3.6, yarn: 5 };
+  const DUR = { stretch: 3.4, sniff: 2.4, shake: 1.3, wave: 2.6, lick: 3.6, yawn: 2.8, tilt: 2.8, knead: 3.2, hop: 1.5, dance: 3.6, yarn: 5 };
   let act = '', T = 0, clock = 0, nextIdle = 4, joy = 0, fishT = 0, yaw = 0, down = null, lookX = 0, lookY = 0, lookAt = -9;
   const start = a => { act = a; T = 0; };
   const toy = (icon, label, fn) => { const b = h('button', '', icon); b.title = label; b.setAttribute('aria-label', label); b.onclick = () => { if (loving || sleeping) return; fn(); buzz(); }; toys.appendChild(b); };
@@ -2972,7 +2985,25 @@ setInterval(refresh, 5000);
   new IntersectionObserver(a => { seen = a[0].isIntersecting; }).observe(area);
   cat.add(neckG);
 
-  function frame(ms) {
+  // пружины дают инерцию и мягкий «доворот», как у живого кота
+  const SPRING = { hx: [70, 13], hy: [70, 13], hz: [55, 11], rz: [60, 12], tail: [28, 6], ny: [90, 14], a0: [95, 14], a1: [95, 14], o0: [85, 12], o1: [85, 12], p0: [130, 17], p1: [130, 17], ear: [110, 9], sq: [150, 11] }, vel = {};
+  let lastIdle = '', flickAt = 4, flick = 0, slowAt = 7, slowT = 0;
+  const pickIdle = () => { const a = ['lick', 'yawn', 'tilt', 'knead', 'wave', 'stretch', 'sniff', 'shake'].filter(x => x !== lastIdle); return lastIdle = a[Math.random() * a.length | 0]; };
+  let petted = 0, px = 0, py = 0;
+area.addEventListener('pointerdown', e => { px = e.clientX; py = e.clientY; });
+area.addEventListener('pointermove', e => {
+  if (!e.buttons) return;
+  petted += Math.hypot(e.clientX - px, e.clientY - py); px = e.clientX; py = e.clientY;
+  if (petted < 90) return;
+  petted = 0; joy = 1.6;
+  if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred('soft');
+  const h = document.createElement('i'), r = area.getBoundingClientRect();
+  h.textContent = ['💗', '💕', '✨', 'мрр'][Math.random() * 4 | 0];
+  h.style.cssText = `position:fixed;left:${e.clientX}px;top:${e.clientY}px;z-index:99;pointer-events:none;font-style:normal;font-size:22px;color:#fff`;
+  document.body.appendChild(h);
+  h.animate([{ transform: 'scale(.3)', opacity: 1 }, { transform: `translate(${Math.random() * 60 - 30}px,-90px) scale(1.3)`, opacity: 0 }], { duration: 1100, easing: 'ease-out' }).onfinish = () => h.remove();
+});
+function frame(ms) {
     requestAnimationFrame(frame);
     if (!seen || document.hidden || document.querySelector('.modal.show')) { prev = ms; return; }
     const gap = ms - prev; if (gap < (layers > 8 ? 15 : 31)) return; prev = ms;
@@ -2985,14 +3016,18 @@ setInterval(refresh, 5000);
     if (zz || loving) act = '';
     if (act) { T += dt; if (T > DUR[act]) act = ''; }
     joy = Math.max(0, joy - dt); fishT = Math.max(0, fishT - dt); if (!down) yaw *= Math.exp(-dt * 1.5);
-    if (!act && !zz && !loving && !joy && t > nextIdle) { start(['lick', 'yawn', 'tilt', 'knead', 'wave'][Math.random() * 5 | 0]); nextIdle = t + 8 + Math.random() * 6; }
+    if (!act && !zz && !loving && !joy && t > nextIdle) { start(pickIdle()); nextIdle = t + 5 + Math.random() * 6; }
     if (t > glanceAt) { glanceAt = t + 1.5 + Math.random() * 3; glance = (Math.random() - .5) * .7; }
-    if (t > blinkAt) { blinkT = .13; blinkAt = t + 2 + Math.random() * 3.5; }
+    if (t > blinkAt) { blinkT = .13; blinkAt = t + (Math.random() < .2 ? .28 : 2 + Math.random() * 4); }
+    if (t > slowAt) { slowT = 1.4; slowAt = t + 10 + Math.random() * 10; } // медленное моргание: кошачье «люблю»
+    if (t > flickAt) { flick = 1; flickAt = t + 3 + Math.random() * 6; }
+    slowT -= dt; flick = Math.max(0, flick - dt * 1.6);
     if (t > twitchAt) { twitchT = .35; twitchE = Math.random() * 2 | 0; twitchAt = t + 3 + Math.random() * 4; }
     blinkT -= dt; twitchT -= dt;
 
     const near = t - lookAt < 2.5;
-    const g = { hx: near ? lookY * .2 : 0, hy: near ? lookX * .5 : glance, hz: Math.sin(t * .6) * .045, ny: 0, rz: 0, hop: 0, a0: 0, a1: 0, o0: 0, o1: 0, p0: 0, p1: 0, sq: 0, mouth: 0, eye: blinkT > 0 ? .07 : 1, ear: 0, tail: Math.sin(t * 1.7) * .3 };
+    const g = { hx: near ? lookY * .2 : 0, hy: near ? lookX * .5 : glance, hz: Math.sin(t * .6) * .045, ny: 0, rz: 0, hop: 0, a0: 0, a1: 0, o0: 0, o1: 0, p0: 0, p1: 0, sq: 0, mouth: 0, eye: blinkT > 0 ? .07 : 1, ear: 0, tail: Math.sin(t * 1.3) * .24 + Math.sin(t * 2.9 + 1) * .08 + Math.sin(flick * 14) * flick * .45 };
+    if (slowT > 0) g.eye = Math.max(.07, 1 - Math.sin((1.4 - slowT) / 1.4 * Math.PI) * 1.3);
     const k = act ? smooth(T * 2.5) * smooth((DUR[act] - T) * 2.5) : 0;
     yarn.visible = false;
     if (act === 'wave') { g.a1 = k; g.o1 = 2.2 + Math.sin(T * 9) * .25; g.hz = .16 * k; }
@@ -3008,25 +3043,39 @@ setInterval(refresh, 5000);
       yarn.position.set(3.4 - roll * 2.3 + Math.max(0, hit) * .35, .2, 1.45); yarn.rotation.z = yarn.position.x * -3.7;
       g.hy = .42 * k; g.hx = .25 * k; g.hz = .1 * k; g.p1 = Math.max(0, hit); g.tail = Math.sin(t * 9) * .4;
     }
+    if (act === 'stretch') { g.sq = -.09 * k; g.hx = -.22 * k; g.p0 = g.p1 = .25 * k; g.eye = k > .6 ? .07 : g.eye; g.ear = .5 * k; g.tail = .7 * k; }
+    if (act === 'sniff') { g.hx = (.2 + Math.sin(T * 17) * .035) * k; g.ny = -.08 * k; g.hy = Math.sin(T * 2.6) * .3 * k; }
+    if (act === 'shake') { g.hz = Math.sin(T * 24) * .22 * k; g.eye = .07; g.ear = .4 * k; }
     if (joy) { g.hz = .2 * Math.min(1, joy * 2); g.hx = .08; g.tail = Math.sin(t * 7) * .4; }
     if (loving) { g.rz = Math.sin(t * 3) * .09; g.hz = -g.rz * 1.5; g.hop = Math.abs(Math.sin(t * 6)) * .15; g.a0 = g.a1 = 1; g.o0 = 1.9 + Math.sin(t * 6) * .3; g.o1 = 1.9 - Math.sin(t * 6) * .3; }
-    if (zz) Object.assign(g, { hx: .36 + Math.sin(t * 1.3) * .03, hy: .22, hz: .3, ny: -.3, eye: .07, ear: .5, tail: -.5 });
+    if (zz) Object.assign(g, { hx: .17 + Math.sin(t * 1.3) * .03, hy: .12, hz: .13, ny: -.11, eye: .07, ear: .5, tail: -.5 });
 
-    for (const n in g) P[n] += (g[n] - P[n]) * (1 - Math.exp(-dt * (FAST[n] || (zz ? 3 : 9))));
-    const happy = !zz && (joy > 0 || loving), breathe = Math.sin(t * (zz ? 1.3 : 2.2)) * (zz ? .028 : .014);
+    // инерция: уши и хвост догоняют голову и прыжок, при приземлении котик пружинит
+g.ear += Math.min(.35, Math.abs(vel.hx || 0) * .05 + Math.abs(vel.hz || 0) * .05);
+g.tail += Math.max(-.3, Math.min(.3, -(vel.hy || 0) * .12)) + g.hop * .5;
+g.sq += g.hop > .02 ? g.hop * .07 : (P.hop > .02 ? -.1 : 0);
+if (!zz && !act) { g.hz += Math.sin(t * .37) * .05; g.rz += Math.sin(t * .53) * .012; }
+for (const n in g) {
+const sp = SPRING[n];
+      if (sp) { vel[n] = (vel[n] || 0) + ((g[n] - P[n]) * (zz ? 8 : sp[0]) - (vel[n] || 0) * (zz ? 5.7 : sp[1])) * dt; P[n] += vel[n] * dt; }
+      else P[n] += (g[n] - P[n]) * (1 - Math.exp(-dt * (FAST[n] || (zz ? 3 : 9))));
+    }
+    const happy = !zz && (joy > 0 || loving), breathe = zz ? Math.sin(t * 1.3) * .028 : (Math.pow((Math.sin(t * 1.9) + 1) / 2, 1.6) - .4) * .034; // вдох быстрее выдоха
 
     quad.visible = false; sit.visible = true;
     cat.position.set(0, P.hop, 0); cat.rotation.y = yaw + Math.sin(t * .4) * .08;
     cat.scale.set(1 + P.sq * .6, 1 - P.sq, 1 + P.sq * .6);
     sit.rotation.z = P.rz; sit.scale.set(1 - breathe * .3, 1 + breathe, 1);
-    neckG.position.set(-P.rz * 1.4, 1.4 + P.ny + breathe * 1.2, 0); neckG.rotation.set(P.hx, P.hy, P.hz);
+    neckG.position.set(-P.rz * 1.4, 1.4 + P.ny + breathe * 1.2, 0); neckG.rotation.set(P.hx, P.hy, P.hz); neckG.scale.setScalar(1.09);
     paws.forEach((p, i) => { p.position.y = Y(115) + P['p' + i] * .24; p.visible = P['a' + i] < .03; });
     arms.forEach((a, i) => { const u = P['a' + i]; a.visible = u >= .03; a.rotation.set((act === 'lick' ? -2.5 : -.6) * u, 0, (i ? 1 : -1) * P['o' + i] * u); });
     hue.sway.set(P.tail * .5, Math.abs(P.tail) * .08);
     tail.rotation.z = P.tail * .12;
 
-    earsG.forEach((e, i) => { const s = i ? -1 : 1; e.rotation.z = s * (spread + P.ear * .3) + (twitchT > 0 && twitchE === i ? Math.sin(twitchT * 18) * .16 : 0); e.rotation.x = -P.ear * .4; });
-    eyes.forEach(e => { e.visible = !happy; e.scale.y = P.eye; }); happyEyes.forEach(e => e.visible = happy);
+    earsG.forEach((e, i) => { const s = i ? -1 : 1; e.rotation.z = s * (spread + P.ear * .3) + (twitchT > 0 && twitchE === i ? Math.sin(twitchT * 18) * .16 : 0); e.rotation.x = -P.ear * .4; e.rotation.y = P.hy * .25 + Math.sin(t * .9 + i * 2.6) * .07; });
+    const shut = !happy && P.eye < .25;
+sleepEyes.forEach(e => e.visible = shut);
+eyes.forEach(e => { e.visible = !happy && !shut; e.scale.y = P.eye * 1.14; }); happyEyes.forEach(e => e.visible = happy);
     mouth.visible = P.mouth > .05; mouth.scale.set(1, Math.max(.1, P.mouth), 1);
 
     zzz.forEach((o, i) => { o.visible = zz; const q = (t * .25 + i / 3) % 1; o.position.set(1.1 + q * .8, 2 + q * 1.6, .8); o.scale.setScalar(Math.sin(q * Math.PI) * 1.1); });
@@ -3042,5 +3091,417 @@ setInterval(refresh, 5000);
   requestAnimationFrame(frame);
 })();
 </script>
+<style>
+/* ===== v10: объёмный дизайн, меню, подарок ===== */
+body{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+main{gap:16px}
+main .card{background:linear-gradient(165deg,rgba(255,255,255,.2),rgba(255,255,255,.07) 45%,rgba(20,0,40,.22));border-radius:30px;border-color:rgba(255,255,255,.16);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.35),inset 0 -5px 12px rgba(0,0,0,.18),0 18px 32px -12px rgba(0,0,0,.55);scroll-margin-top:64px}
+.days{font-size:82px;filter:drop-shadow(0 4px 0 rgba(0,0,0,.28))}
+.fill{box-shadow:inset 0 2px 0 rgba(255,255,255,.45)}
+main button{box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 4px 0 rgba(0,0,0,.25);transition:transform .15s,box-shadow .15s}
+main button:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.25)}
+.gear:not(.q){display:none}.gear.q{right:12px}
+#dock{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));width:min(94%,400px);z-index:60;display:grid;grid-template-columns:repeat(5,1fr);padding:8px 6px;border-radius:30px;background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,.04)),var(--b1);border:1px solid rgba(255,255,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 16px 30px rgba(0,0,0,.5)}
+#dock button{background:none;border:0;box-shadow:none;padding:0;color:#fff;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:3px;opacity:.75}
+#dock i{font-style:normal;font-size:23px;width:46px;height:40px;display:grid;place-items:center;border-radius:16px;transition:transform .35s cubic-bezier(.2,1.8,.4,1)}
+#dock .on{opacity:1}
+#dock .on i{transform:translateY(-12px) scale(1.12);background:linear-gradient(160deg,var(--a2),var(--a1));box-shadow:inset 0 2px 0 rgba(255,255,255,.45),0 6px 0 rgba(0,0,0,.25),0 10px 18px rgba(0,0,0,.35)}
+#dock button:active i{transform:scale(.86)}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+#snow i{position:absolute;top:-12px;width:6px;height:6px;border-radius:50%;background:#fff;opacity:.55;animation:snow linear infinite}
+@keyframes snow{to{transform:translate3d(30px,105vh,0)}}
+.fxoff #snow{display:none}
+.envs{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.sheet .env{position:relative;height:106px;border:0;border-radius:16px;overflow:hidden;background:linear-gradient(160deg,#fff6ee,#ffd9d0);color:#5a2142;font-size:13px;font-weight:700;display:flex;align-items:flex-end;justify-content:center;padding:10px;box-shadow:0 6px 0 rgba(0,0,0,.28)}
+.env::before{content:'';position:absolute;inset:0 0 45%;background:#ffc4bd;clip-path:polygon(0 0,100% 0,50% 100%)}
+.env::after{content:'💗';position:absolute;top:36px;font-size:24px}
+.letter{background:#fff8f0;color:#4a1d3a;border-radius:16px;padding:20px;font-size:17px;line-height:1.6;animation:unfold .6s cubic-bezier(.2,1.2,.4,1)}
+@keyframes unfold{from{opacity:0;transform:perspective(600px) rotateX(-80deg)}}
+.letter:empty{display:none}
+@media (prefers-reduced-motion:reduce){#snow{display:none}}
+</style>
+<script>
+/* ===== v10: нижнее меню, снег, письма «Открой, когда…» ===== */
+(() => {
+  // ✏️ ТЕКСТЫ ПИСЕМ — поменяй на свои
+  const LETTERS = [
+    ['…тебе грустно', 'Зайка, напиши мне, я рядом, и очень люблю тебя. Какой бы ни был повод для твоей грусти, просто скажи, я поддержу. 🤍'],
+    ['…скучаешь', 'Любимая, я тоже очень скучаю по тебе. Пиши мне в любое время, я отвечу. Пиши что захочешь, лишь бы ты была рядом… 💞'],
+    ['…злишься на меня', 'Кись, имеешь полное право, но знай: даже когда мы ссоримся, я продолжаю любить тебя. Я на твоей стороне в любом случае. Люблю тебя. 🕊️']
+  ];
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+  const modal = el('div', 'modal'), sheet = el('div', 'sheet'), grid = el('div', 'envs'), letter = el('div', 'letter'), ok = el('button', 'primary', 'Закрыть');
+  LETTERS.forEach(([t, text]) => {
+    const b = el('button', 'env', t);
+    b.onclick = () => { letter.textContent = ''; void letter.offsetWidth; letter.textContent = text; letter.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); hearts(innerWidth / 2, innerHeight / 3, 8); };
+    grid.appendChild(b);
+  });
+  sheet.append(el('h3', '', '💌 Открой, когда…'), grid, letter, ok);
+  modal.appendChild(sheet); document.body.appendChild(modal);
+  modal.onclick = e => { if (e.target === modal || e.target === ok) modal.classList.remove('show'); };
+
+  const main = document.querySelector('main'), dock = el('nav'); dock.id = 'dock';
+  const head = el('h2', 'scr-title'), night = el('div', 'night-note', '🌙 Котик спит до 7:00. Нажми на него, чтобы разбудить');
+  const openBtn = el('button', 'primary', '💌 Открой, когда…');
+  openBtn.onclick = () => { letter.textContent = ''; modal.classList.add('show'); };
+  main.prepend(head); main.append(openBtn, night);
+  let cur = 'home';
+  const where = c => {
+    if (c.id === 'banner' || c === head || c.tagName === 'INPUT') return '';
+    if (c === night || c.querySelector('.cat-area')) return 'cat';
+    if (c.classList.contains('sky')) return 'sky';
+    if (c === openBtn || c.matches('.tiles, #miss-btn, #letter-btn, #surprise-btn') || c.querySelector('.jar')) return 'love';
+    if (c.previousElementSibling && c.previousElementSibling.querySelector('.cat-area')) return 'cat';
+    return 'home';
+  };
+  const assign = () => [...main.children].forEach(c => { const w = where(c); if (w) c.classList.toggle('away', w !== cur); });
+  const TITLES = { home: 'Наша история', cat: 'Наш котик', sky: 'Наше небо', love: 'Для тебя' };
+  const show = key => {
+    cur = key; head.textContent = TITLES[key]; assign(); scrollTo(0, 0);
+    tabs.forEach(t => t.classList.toggle('on', t.dataset.k === key));
+    [...main.children].filter(c => !c.classList.contains('away') && c.animate).forEach((c, i) => c.animate(
+      [{ opacity: 0, transform: 'translateY(22px) scale(.97)' }, { opacity: 1, transform: 'none' }], { duration: 420, delay: i * 55, easing: 'cubic-bezier(.2,1.1,.35,1)', fill: 'backwards' }));
+    requestAnimationFrame(() => dispatchEvent(new Event('resize')));
+  };
+  const tabs = [['home', 'M12 20s-8-4.9-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 9c0 6.1-8 11-8 11z', 'Мы'],
+    ['cat', 'M5 4l4.5 3.5a9 9 0 0 1 5 0L19 4v10c0 3.5-3 6-7 6s-7-2.5-7-6zM9 13h.01M15 13h.01', 'Котик'],
+    ['sky', 'M19 15A8 8 0 0 1 9 5a8 8 0 1 0 10 10zM17 4v4M15 6h4', 'Небо'],
+    ['love', 'M4 6h16v12H4zM4 7l8 6 8-6', 'Для тебя'],
+    ['more', 'M4 7h9M17 7h3M15 5v4M4 17h3M11 17h9M9 15v4', 'Ещё']].map(([k, icon, name]) => {
+    const b = el('button'); b.dataset.k = k; b.append(el('i'), el('span', '', name));
+    b.firstChild.innerHTML = `<svg viewBox="0 0 24 24"><path d="${icon}"/></svg>`;
+    b.onclick = () => { if (k === 'more') window.openSettings && window.openSettings(); else show(k); if (navigator.vibrate && localStorage.getItem('haptic') !== '0') navigator.vibrate(10); };
+    dock.appendChild(b); return b;
+  });
+  document.body.appendChild(dock);
+  new MutationObserver(assign).observe(main, { childList: true });
+  setTimeout(() => show('home'), 0);
+
+  // ночной режим, пока котик спит
+  const bed = document.getElementById('sleeping');
+  const dark = () => document.body.classList.toggle('night', !bed.classList.contains('hidden'));
+  new MutationObserver(dark).observe(bed, { attributes: true, attributeFilter: ['class'] }); dark();
+
+  const snow = el('div'); snow.id = 'snow';
+  for (let i = 0; i < 18; i++) {
+    const f = el('i'), k = .5 + Math.random();
+    f.style.cssText = `left:${Math.random() * 100}%;scale:${k};animation-duration:${16 - k * 6}s;animation-delay:-${Math.random() * 14}s`;
+    snow.appendChild(f);
+  }
+  document.body.prepend(snow);
+})();
+</script>
+<style>
+/* ===== v11: милые штучки ===== */
+.env:nth-child(3){grid-column:1/-1}
+.hello{text-align:center;font-size:24px;font-weight:900;text-shadow:0 3px 0 rgba(0,0,0,.28);padding:2px 52px}
+.ttl{font-size:18px;font-weight:800;margin-bottom:12px}
+.ny{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.ny div{background:linear-gradient(#fff6ee,#ffd9d0);color:#5a2142;border-radius:16px;padding:10px 0;font-size:11px;box-shadow:0 5px 0 rgba(0,0,0,.28)}
+.ny b{display:block;font-size:26px}
+main .jar{width:112px;height:132px;border-radius:26px 26px 40px 40px;border:3px solid rgba(255,255,255,.55);border-top-width:14px;background:linear-gradient(105deg,rgba(255,255,255,.35),rgba(255,255,255,.08) 40%,rgba(255,120,170,.35));font-size:30px;line-height:36px;color:#fff;padding:8px}
+main .jar.wig{animation:wig .5s}
+@keyframes wig{25%{transform:rotate(-10deg)}60%{transform:rotate(9deg)}}
+.say{min-height:44px;margin-top:12px;font-size:16px;line-height:1.4}
+</style>
+<script>
+/* ===== v11: приветствие, таймер, баночка причин, обнимашки ===== */
+(() => {
+  const main = document.querySelector('main'), first = main.querySelector('#days').closest('.card');
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+  const card = title => { const c = el('section', 'card'); c.appendChild(el('div', 'ttl', title)); return c; };
+
+
+  const ny = card('🎄 До Нового года'), grid = el('div', 'ny');
+  ny.appendChild(grid);
+  const goal = new Date(2027, 0, 1);
+  const tick = () => {
+    const left = Math.floor((goal - Date.now()) / 1000);
+    if (left <= 0) { ny.firstChild.textContent = '🎆 С Новым 2027 годом, любимая!'; grid.remove(); clearInterval(timer); return; }
+    grid.innerHTML = [[left / 86400, 'дни'], [left / 3600 % 24, 'часы'], [left / 60 % 60, 'минуты'], [left % 60, 'секунды']].map(([v, n]) => `<div><b>${Math.floor(v)}</b>${n}</div>`).join('');
+  };
+  const timer = setInterval(tick, 1000); tick();
+
+  const why = card('✨ Почему я тебя люблю'), jar = el('button', 'jar', '💗💕💖💗💕💖'), line = el('div', 'say', 'Нажми на баночку');
+  let bag = [];
+  jar.onclick = () => {
+    if (!bag.length) bag = [...OUR.reasons].sort(() => Math.random() - .5);
+    line.textContent = bag.pop() + ' 💞';
+    jar.classList.remove('wig'); void jar.offsetWidth; jar.classList.add('wig');
+    const r = jar.getBoundingClientRect(); hearts(r.left + r.width / 2, r.top, 7);
+  };
+  why.append(jar, line);
+
+  first.after(ny);
+  main.querySelector('.cat-area').closest('.card').after(why);
+})();
+</script>
+<style>
+/* ===== v12: спокойная панель ===== */
+body #dock{left:0;right:0;bottom:0;transform:none;width:auto;max-width:440px;margin:0 auto;padding:8px 8px calc(8px + env(safe-area-inset-bottom));border-radius:24px 24px 0 0;background:var(--b1);border:0;border-top:1px solid rgba(255,255,255,.14);box-shadow:0 -8px 24px rgba(0,0,0,.3)}
+body #dock button{height:52px;justify-content:center;gap:4px;font-size:11px;line-height:14px;white-space:nowrap;opacity:.55;transform:none;transition:opacity .2s}
+body #dock i{width:52px;height:30px;border-radius:15px;box-shadow:none;transform:none;transition:background .2s}
+body #dock .on{opacity:1}
+body #dock .on i{background:rgba(255,255,255,.16);box-shadow:none;transform:none}
+#dock svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#dock .on svg{stroke:var(--a2)}
+</style>
+<style>
+/* ===== v13: экраны и ночь ===== */
+main>.away{display:none!important}
+main{margin:0 auto}
+.scr-title{font-size:28px;font-weight:900;padding:4px 56px 0 4px;text-shadow:0 3px 0 rgba(0,0,0,.25)}
+.night-note{display:none;text-align:center;font-size:13px;opacity:.85}
+.night .night-note{display:block}
+#bg{transition:filter 1.5s,background .6s}
+.night #bg{filter:brightness(.42) saturate(.75) hue-rotate(-18deg)}
+.night .scr-title::after{content:' 🌙'}
+.tiles button{min-height:96px;border-radius:24px}
+</style>
+<style>
+/* ===== v14: вступление и стили интерфейса ===== */
+@keyframes pop{from{opacity:0;scale:.3}}
+@keyframes beat{15%{scale:1.14}30%{scale:1}45%{scale:1.09}}
+@keyframes paw{0%{opacity:0;scale:1.6}15%,70%{opacity:.8;scale:1}100%{opacity:0}}
+
+body[data-ui=glass] main .card,body[data-ui=glass] .tiles button,body[data-ui=glass] #dock,body[data-ui=glass] .sheet{background:linear-gradient(135deg,rgba(255,255,255,.16),rgba(255,255,255,.02) 45%,rgba(255,255,255,.09))!important;backdrop-filter:blur(14px) saturate(190%)!important;-webkit-backdrop-filter:blur(14px) saturate(190%)!important;border:1px solid rgba(255,255,255,.28)!important;box-shadow:inset 1.5px 1.5px 1px rgba(255,255,255,.55),inset -1px -1px 1px rgba(255,255,255,.3),inset 0 0 22px rgba(255,255,255,.08),0 12px 30px rgba(0,0,0,.25)!important}
+body[data-ui=glass] main .card,body[data-ui=glass] .tiles button{border-radius:36px!important}
+body[data-ui=glass] #dock{left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));padding-bottom:8px;border-radius:36px}
+
+body[data-ui=jelly] main .card,body[data-ui=jelly] .tiles button{background:linear-gradient(180deg,var(--a2),var(--b3))!important;border:3px solid rgba(255,255,255,.75)!important;border-radius:34px!important;box-shadow:0 8px 0 rgba(0,0,0,.28)!important;text-shadow:0 1px 2px rgba(0,0,0,.45)}
+body[data-ui=neon] main .card,body[data-ui=neon] .tiles button,body[data-ui=neon] #dock{background:rgba(8,2,20,.82)!important;border:1.5px solid var(--a1)!important;border-radius:16px!important;box-shadow:0 0 14px var(--a1),inset 0 0 14px rgba(255,120,180,.2)!important}
+body[data-ui=calm] main .card,body[data-ui=calm] .tiles button{background:var(--b1)!important;border:0!important;border-radius:14px!important;box-shadow:none!important;backdrop-filter:none!important}
+
+body[data-ui=jelly] .days{background:none;color:#fff}
+.uis{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.uis button.on{background:var(--a1);color:var(--on)}
+</style>
+<script>
+/* ===== v14: выбор стиля интерфейса ===== */
+(() => {
+  const look = document.querySelectorAll('#settings-modal .pane')[1];
+  let cur = 'classic';
+  try { cur = localStorage.getItem('love_ui') || cur; } catch (e) {}
+  const title = document.createElement('div'), box = document.createElement('div');
+  title.className = 'lbl'; title.textContent = 'Стиль интерфейса'; box.className = 'uis';
+  const apply = k => { document.body.dataset.ui = k; [...box.children].forEach(b => b.classList.toggle('on', b.dataset.k === k)); try { localStorage.setItem('love_ui', k); } catch (e) {} };
+  [['classic', 'Классика'], ['glass', 'Liquid Glass'], ['jelly', 'Мармелад'], ['neon', 'Неон'], ['calm', 'Минимализм']].forEach(([k, name]) => {
+    const b = document.createElement('button'); b.textContent = name; b.dataset.k = k; b.onclick = () => apply(k); box.appendChild(b);
+  });
+  if (look) look.prepend(title, box);
+  apply(cur);
+})();
+</script>
+<style>
+/* ===== v15 ===== */
+#opening{position:fixed;inset:0;z-index:1000;text-align:center;background:radial-gradient(circle at 50% 40%,#3d1650,#12061f 75%);transition:opacity .7s,transform .7s}
+#opening.ny{background:radial-gradient(circle at 50% 40%,#173a55,#070d1f 75%)}
+#opening.out{opacity:0;transform:scale(1.25);pointer-events:none}
+#opening canvas{position:absolute;inset:0;width:100%;height:100%}
+#opening b,#opening span{position:absolute;left:16px;right:16px;top:68%;font-size:28px;animation:v15in .8s 1.6s both}
+#opening span{top:calc(68% + 74px);font-size:15px;opacity:.8;animation-delay:2.1s}
+@keyframes v15in{from{opacity:0;transform:translateY(20px)}}
+.sigs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+main .sigs button{padding:14px 6px;border-radius:20px;font-size:14px}
+</style>
+<script>
+/* ===== v15: общий фон и сигналы друг другу ===== */
+(() => {
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+  const fail = r => say(r === '429' ? 'Подожди немножко 🤍' : r === '404' ? 'Сначала обнови worker.js на Cloudflare' : 'Не получилось, проверь связь 😿');
+  const toast = text => showToast('💞', text);
+
+  const card = el('section', 'card'), grid = el('div', 'sigs');
+  card.append(el('div', 'ttl', 'Отправить в Telegram'), grid);
+  [['kiss', '💋 Поцелуй'], ['think', '💭 Думаю о тебе'], ['meet', '🫶 Хочу увидеться'], ['night', '🌙 Сладких снов']].forEach(([type, label]) => {
+    const b = el('button', '', label);
+    b.onclick = async () => {
+      b.disabled = true; const r = await request('signal', { type }); b.disabled = false;
+      if (r !== 'ok') return fail(r);
+      toast('Отправлено: ' + label); const q = b.getBoundingClientRect(); hearts(q.left + q.width / 2, q.top, 12);
+    };
+    grid.appendChild(b);
+  });
+  document.querySelector('main > .card.status').after(card);
+
+  sharedBg = () => { const u = store.get('love_shared_bg'); if (u) return setBg(u); $('bg').style.backgroundImage = ''; $('bg').classList.remove('bgmove'); };
+  if (!store.get('love_app_bg')) sharedBg();
+  let loading = false;
+  const load = async at => {
+    loading = true;
+    try {
+      const res = await fetch(API + 'bg', { headers: { Authorization: 'tma ' + tg.initData }, cache: 'no-store' });
+      if (!res.ok) throw new Error();
+      const { data } = await res.json();
+      if (data) store.set('love_shared_bg', data); else store.del('love_shared_bg');
+      store.set('love_shared_at', String(at)); store.del('love_app_bg'); sharedBg();
+    } catch (e) {} finally { loading = false; }
+  };
+  const base = applyState;
+  applyState = d => { base(d); if (d.bgAt && String(d.bgAt) !== store.get('love_shared_at') && !loading) load(d.bgAt); };
+
+  const file = el('input'); file.type = 'file'; file.accept = 'image/*'; file.hidden = true;
+  const put = el('button', 'primary', '🖼️ Фон для нас двоих'), off = el('button', '', 'Убрать общий фон');
+  put.onclick = () => file.click();
+  off.onclick = async () => { const r = await request('bg', { clear: true }); r === 'ok' ? toast('Общий фон убран') : fail(r); };
+  file.onchange = () => {
+    const f = file.files[0]; file.value = ''; if (!f) return;
+    const img = new Image(), url = URL.createObjectURL(f);
+    img.onload = async () => {
+      const c = el('canvas'); let side = 1280, q = .8, data;
+      do {
+        const k = Math.min(1, side / Math.max(img.width, img.height));
+        c.width = img.width * k; c.height = img.height * k; c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        data = c.toDataURL('image/jpeg', q); side *= .85; q = Math.max(.55, q - .08);
+      } while (data.length > 650000);
+      URL.revokeObjectURL(url); say('Загружаю фон…');
+      const r = await request('bg', { data }); r === 'ok' ? toast('Фон поставлен вам обоим') : fail(r);
+    };
+    img.onerror = () => say('Не получилось открыть фото 😿');
+    img.src = url;
+  };
+  const look = document.querySelectorAll('#settings-modal .pane')[1];
+  if (look) look.prepend(el('div', 'lbl', 'Общий фон'), put, off, file);
+})();
+</script>
+<style>
+/* облегчение: без тяжёлых blur и теней на анимированных слоях */
+.card,.modal{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.card{background:rgba(40,20,50,.42)}
+.cat,#love svg,#intro svg{filter:none!important}
+#aurora i{filter:none!important;-webkit-mask:radial-gradient(closest-side,#000 15%,transparent);mask:radial-gradient(closest-side,#000 15%,transparent)}
+.paused *{animation-play-state:paused!important}
+</style>
+<script>document.addEventListener('visibilitychange',()=>document.documentElement.classList.toggle('paused',document.hidden))</script>
+<button id="sky-btn" aria-label="Наше небо">✨</button>
+<style>
+button{transition:transform .35s cubic-bezier(.34,1.8,.5,1)}button:active{transform:scale(.93)}
+#sky-btn{position:fixed;top:calc(10px + env(safe-area-inset-top));left:12px;z-index:60;width:42px;height:42px;padding:0;border-radius:50%;font-size:20px;border:1px solid #fff3;background:#2a1640cc;animation:skyp 2.8s ease-in-out infinite}
+@keyframes skyp{50%{box-shadow:0 0 18px 4px #ffd27a88}}
+#sky{position:fixed;inset:0;z-index:200;background:radial-gradient(circle at 50% 40%,#2b1a55,#070514 75%);color:#fff;text-align:center;animation:skyin .6s ease}
+@keyframes skyin{from{opacity:0;transform:scale(1.08)}}
+#sky canvas{position:absolute;inset:0;width:100%;height:100%}
+#sky p{position:absolute;left:20px;right:20px;margin:0;pointer-events:none;white-space:pre-wrap}
+</style>
+<script>
+document.getElementById('sky-btn').onclick = () => {
+  const box = document.createElement('div'); box.id = 'sky'; box.className = 'modal show';
+  box.style.cssText = 'display:block;padding:0';
+  box.innerHTML = '<canvas></canvas><p style="top:calc(70px + env(safe-area-inset-top))"></p><p style="bottom:90px">Нажми на золотую звезду ⭐</p><button style="position:absolute;bottom:28px;left:35%;width:30%">Закрыть</button>';
+  document.body.appendChild(box);
+  const [head, foot] = box.querySelectorAll('p'), c = box.querySelector('canvas'), x = c.getContext('2d');
+  const W = innerWidth, H = innerHeight, dpr = Math.min(2, devicePixelRatio || 1);
+  c.width = W * dpr; c.height = H * dpr; x.scale(dpr, dpr);
+  const days = Math.max(1, Math.floor((Date.now() - new Date((S.couple.start || '2026-10-29') + 'T00:43:00')) / 864e5) + 1);
+  head.textContent = 'Наше небо\n' + days + ' звёзд: по одной за каждый наш день';
+  const notes = S.notes.slice(-12), size = Math.min(W / 36, H / 46);
+  const stars = Array.from({ length: Math.min(days, 1500) }, (_, i) => {
+    const a = i * 2.39996, r = i % 3 ? Math.sqrt((i * .618) % 1) : 1;
+    return { x: W / 2 + 16 * Math.sin(a) ** 3 * r * size,
+      y: H / 2 - (13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)) * r * size,
+      p: Math.random() * 6, born: i * Math.min(30, 1800 / days) };
+  });
+  // записки становятся золотыми звёздами
+  notes.forEach((n, i) => { const s = stars[Math.floor((i + .5) * stars.length / notes.length)]; if (s) s.note = n; });
+  const dust = Array.from({ length: 90 }, () => [Math.random() * W, Math.random() * H, Math.random() * 6]);
+  const t0 = performance.now();
+  const draw = now => {
+    if (!box.isConnected) return;
+    const t = now - t0;
+    x.clearRect(0, 0, W, H); x.fillStyle = '#fff';
+    for (const [dx, dy, p] of dust) { x.globalAlpha = .25 + .2 * Math.sin(t / 700 + p); x.fillRect(dx, dy, 1.5, 1.5); }
+    stars.forEach((s, i) => {
+      const k = Math.max(0, Math.min(1, (t - s.born) / 600));
+      if (!k) return;
+      const last = i === stars.length - 1, r = (s.note ? 4.5 : last ? 5 : 2.2) * k * (1 + .25 * Math.sin(t / 450 + s.p));
+      x.fillStyle = s.note ? '#ffd27a' : last ? '#ff7eb3' : '#fff';
+      x.globalAlpha = .18; x.beginPath(); x.arc(s.x, s.y, r * 3, 0, 7); x.fill();
+      x.globalAlpha = 1; x.beginPath(); x.arc(s.x, s.y, r, 0, 7); x.fill();
+    });
+    const m = (t % 5000) / 700;
+    if (m < 1) { x.globalAlpha = 1 - m; x.strokeStyle = '#fff'; x.beginPath(); x.moveTo(W * m, H * .1 + 140 * m); x.lineTo(W * m - 60, H * .1 + 140 * m - 20); x.stroke(); }
+    requestAnimationFrame(draw);
+  };
+  requestAnimationFrame(draw);
+  c.onclick = e => {
+    const hit = stars.filter(s => s.note).find(s => Math.hypot(s.x - e.clientX, s.y - e.clientY) < 24);
+    if (hit) foot.textContent = '«' + hit.note.text.slice(0, 160) + '»\n' + new Date(hit.note.at).toLocaleDateString('ru-RU');
+  };
+  box.querySelector('button').onclick = () => box.remove();
+};
+</script>
+<button id="fun-btn" aria-label="Для нас">🎀</button>
+<style>
+#fun-btn{position:fixed;top:calc(60px + env(safe-area-inset-top));left:12px;z-index:60;width:42px;height:42px;padding:0;border-radius:50%;font-size:20px;border:1px solid #fff3;background:#2a1640cc}
+#fun{position:fixed;inset:0;z-index:200;overflow:auto;background:linear-gradient(160deg,#3a1d5c,#120a22);color:#fff;text-align:center}
+#fun .w{max-width:420px;margin:auto;padding:calc(64px + env(safe-area-inset-top)) 14px 40px}
+#fun button,#fun input,#fun textarea{font:inherit;color:#fff;background:#ffffff1c;border:1px solid #fff3;border-radius:14px;padding:11px;box-sizing:border-box;color-scheme:dark}
+#fun .on{background:#ff5f98}#fun .row{display:flex;gap:8px;margin:10px 0;justify-content:center}#fun .row>*{flex:1}
+#fun .g{display:grid;grid-template-columns:1fr 1fr;gap:10px}#fun .g button{min-height:84px;border-style:dashed}#fun button:disabled{opacity:.35}
+#fun canvas{width:100%;aspect-ratio:1;border-radius:18px;background:#fff;touch-action:none}
+#fun textarea,#fun input{width:100%;margin-bottom:10px}
+</style>
+<script>
+document.getElementById('fun-btn').onclick = async () => {
+  const box = document.createElement('div'); box.id = 'fun'; box.className = 'modal show'; box.style.cssText = 'display:block;padding:0';
+  box.innerHTML = '<div class="w"><div class="row"><button>🎨 Рисунок</button><button>🎟 Купоны</button><button>⏳ Капсула</button></div><div></div><p></p><button>Закрыть</button></div>';
+  document.body.appendChild(box);
+  const w = box.firstChild, [tabs, view, msg, close] = w.children;
+  close.onclick = () => box.remove();
+  const say = r => { msg.textContent = r === 'ok' ? 'Готово 💗' : r === '429' ? 'Подожди несколько секунд 🤭' : 'Не получилось, попробуй ещё раз'; return r === 'ok'; };
+  const pages = [
+    () => {
+      view.innerHTML = '<canvas width="600" height="600"></canvas><div class="row"></div><div class="row"><button>Стереть</button><button class="on">Отправить 💌</button></div>';
+      const c = view.firstChild, x = c.getContext('2d'), [wipe, go] = view.lastChild.children;
+      let color = '#ff3d7f', last = null, drawn = false;
+      const clear = () => { x.fillStyle = '#fff'; x.fillRect(0, 0, 600, 600); drawn = false; };
+      clear(); wipe.onclick = clear;
+      for (const k of ['#ff3d7f', '#7b4dff', '#1e90ff', '#22b573', '#ffb300', '#222']) {
+        const b = document.createElement('button'); b.style.cssText = 'height:34px;background:' + k; b.onclick = () => color = k; view.children[1].appendChild(b);
+      }
+      const pos = e => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) * 600 / r.width, (e.clientY - r.top) * 600 / r.height]; };
+      const line = p => { x.strokeStyle = color; x.lineWidth = 10; x.lineCap = 'round'; x.beginPath(); x.moveTo(...last); x.lineTo(...p); x.stroke(); last = p; drawn = true; };
+      c.onpointerdown = e => { c.setPointerCapture(e.pointerId); last = pos(e); line(last); };
+      c.onpointermove = e => last && line(pos(e));
+      c.onpointerup = c.onpointercancel = () => last = null;
+      go.onclick = async () => { if (!drawn) return; go.disabled = true; say(await request('draw', { data: c.toDataURL('image/jpeg', .85) })); go.disabled = false; };
+    },
+    () => {
+      view.innerHTML = '<p>Купоны на этот месяц. Нажми дважды, чтобы активировать.</p><div class="g"></div>';
+      ['🤗 Крепкие объятия', null, null, null, null, null, '🙂 Ты со мной соглашаешься', '🌠 Маленькое желание', S.her ? '👅 Отлиз' : null, '😈 Погрешить'].forEach((t, i) => {
+        if (!t) return;
+        const b = document.createElement('button'); b.textContent = t; b.disabled = (S.used || []).includes(i);
+        b.onclick = async () => {
+          if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Активировать?'; b.className = 'on'; return; }
+          b.disabled = true; if (!say(await request('coupon', { id: i }))) b.disabled = false; b.textContent = t; b.className = '';
+        };
+        view.lastChild.appendChild(b);
+      });
+    },
+    () => {
+      view.innerHTML = '<p>Письмо в будущее: придёт утром выбранного дня.</p><input type="date" value="2027-10-29"><textarea rows="6" maxlength="1000" placeholder="Что хочется сказать потом?"></textarea><button class="on">Запечатать ⏳</button><p></p>';
+      const [, date, text, go, list] = view.children;
+      const show = () => list.textContent = (S.capsules || []).map(c => '🔒 ' + c.date.split('-').reverse().join('.') + (c.mine ? ' (от тебя)' : ' (для тебя)')).join(' · ');
+      show();
+      go.onclick = async () => { if (!text.value.trim()) return; go.disabled = true; if (say(await request('capsule', { date: date.value, text: text.value }))) { text.value = ''; show(); } go.disabled = false; };
+    },
+  ];
+  const open = i => { msg.textContent = ''; [...tabs.children].forEach((b, j) => b.className = i === j ? 'on' : ''); pages[i](); };
+  [...tabs.children].forEach((b, i) => b.onclick = () => open(i));
+  await request('state');
+  open(0);
+};
+</script>
+<style>
+.card{border-radius:24px!important;background:linear-gradient(150deg,#ffffff24,#ffffff0d)!important;box-shadow:0 10px 30px #0004,inset 0 1px 0 #fff3;animation:rise .6s cubic-bezier(.2,1.3,.4,1) backwards}
+.card:nth-of-type(2){animation-delay:.08s}.card:nth-of-type(3){animation-delay:.16s}.card:nth-of-type(n+4){animation-delay:.24s}
+.ttl{letter-spacing:.3px;font-weight:700}
+.cat-area::after{content:'';position:absolute;inset:8% 12%;border-radius:50%;background:radial-gradient(closest-side,#ff8fc055,transparent);z-index:-1;animation:halo 4s ease-in-out infinite}
+@keyframes rise{from{opacity:0;transform:translateY(24px) scale(.96)}}
+@keyframes halo{50%{transform:scale(1.15);opacity:.55}}
+#fun .g button{border:1px solid #ffffff40;border-radius:20px;background:linear-gradient(140deg,#ff6fa844,#8a5cff33);box-shadow:0 6px 18px #0004;font-weight:600;animation:rise .5s cubic-bezier(.2,1.4,.4,1) backwards}
+#fun .g button:nth-child(2){animation-delay:.07s}#fun .g button:nth-child(3){animation-delay:.14s}#fun .g button:nth-child(4){animation-delay:.21s}
+#fun .w>button{width:100%;margin-top:14px}
+</style>
 </body>
 </html>
