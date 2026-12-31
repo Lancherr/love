@@ -2745,10 +2745,10 @@ setInterval(refresh, 5000);
   const flake = (p, x, y, z, k, m = B('#ffffff')) => { const g = new T3.Group(); g.position.set(x, y, z); p.add(g); for (let i = 0; i < 3; i++) add(g, G.box, m).scale.set(k, k * .13, k * .13), g.children[i].rotation.z = i * Math.PI / 3; return g; };
 
   /* ---- мех: все детали склеены в одну сетку, поэтому слоёв мало и телефону легче ---- */
-  const hue = { value: 0, sway: new T3.Vector2() }, furMats = [];
+  const tm = { value: 0 }, hue = { value: 0, sway: new T3.Vector2() }, furMats = [];
   const furMat = (i, n) => furMats[n * 32 + i] || (furMats[n * 32 + i] = new T3.ShaderMaterial({
-    uniforms: { h: { value: i / n }, hue, sway: { value: hue.sway } }, vertexColors: true,
-    vertexShader: 'attribute float fl,w;uniform float h;uniform vec2 sway;varying vec3 c,n,p;void main(){c=color;p=position;n=normalize(normalMatrix*normal);vec3 q=position+normal*fl*h;q.y-=fl*h*h*.6;q.xy+=sway*w*w;gl_Position=projectionMatrix*modelViewMatrix*vec4(q,1.);}',
+    uniforms: { h: { value: i / n }, hue, tm, sway: { value: hue.sway } }, vertexColors: true,
+    vertexShader: 'attribute float fl,w;uniform float h,tm;uniform vec2 sway;varying vec3 c,n,p;void main(){c=color;p=position;n=normalize(normalMatrix*normal);vec3 q=position+normal*fl*h;q.y-=fl*h*h*.6;q.xy+=sway*w*w+vec2(sin(tm*2.2-w*4.),cos(tm*1.7-w*3.))*.07*w;gl_Position=projectionMatrix*modelViewMatrix*vec4(q,1.);}',
     fragmentShader: 'uniform float h,hue;varying vec3 c,n,p;float r(vec3 v){return fract(sin(dot(v,vec3(12.99,78.23,37.72)))*4375.85);}void main(){vec3 g=p*46.;float k=r(floor(g));if(h>0.&&(h>.4+.65*k||length(fract(g)-.5)>.86-h*.5))discard;vec3 N=normalize(n);float d=dot(N,vec3(.35,.57,.74))*.5+.5;vec3 col=c;if(hue>0.){vec3 a=vec3(.577);col=c*cos(hue)+cross(a,c)*sin(hue)+a*dot(a,c)*(1.-cos(hue));}float rim=pow(1.-abs(N.z),2.5);gl_FragColor=vec4(col*(.56+.5*d)*(.8+.27*h)*(.95+.1*k)+rim*(.3+.7*h)*vec3(.22,.15,.17),1.);}'
   }));
   function fur(parent, parts, count = layers) {
@@ -2788,6 +2788,11 @@ setInterval(refresh, 5000);
   const earsG = [new T3.Group(), new T3.Group()]; let legs4 = [], spread = 0;
   sit.add(body); neckG.add(head); head.position.set(0, -1.4, 0); neckG.position.set(0, 1.4, 0);
   cat.add(sit, quad, neckG); scene.add(cat, bed, world, orbit, pal);
+  let tongue, heartEyes = [], kissed = false;
+  const sc = document.createElement('canvas'); sc.width = sc.height = 64;
+  const sx = sc.getContext('2d'), gr = sx.createRadialGradient(32, 32, 2, 32, 32, 32);
+  gr.addColorStop(0, 'rgba(20,0,30,.5)'); gr.addColorStop(1, 'rgba(20,0,30,0)'); sx.fillStyle = gr; sx.fillRect(0, 0, 64, 64);
+  const shade = new T3.Sprite(new T3.SpriteMaterial({ map: new T3.CanvasTexture(sc), depthWrite: false })); shade.position.set(0, 0, .5); scene.add(shade);
   let eyes, happyEyes, sleepEyes = [], arms, paws, blink = [], lights = [];
   const look = () => window.LOOK || {};
   const xmas = () => { const d = new Date(); return (d.getMonth() === 11 && d.getDate() >= 20) || (d.getMonth() === 0 && d.getDate() <= 10); };
@@ -2823,7 +2828,7 @@ setInterval(refresh, 5000);
 
   function build() {
     const L = look(), ac = S.cat.accessory;
-    [body, head, legs, tail, bed, world, orbit, pal].forEach(g => { g.traverse(o => { if (o.geometry && o.geometry !== G.ball && o.geometry !== G.box) o.geometry.dispose(); }); g.clear(); });
+    [body, head, legs, tail, bed, world, orbit, pal, quad].forEach(g => { g.traverse(o => { if (o.geometry && o.geometry !== G.ball && o.geometry !== G.box) o.geometry.dispose(); }); g.clear(); });
     earsG.forEach(g => g.clear()); body.add(tail); lights = [];
     const main = css('--main'), belly = css('--belly'), strp = css('--stripe'), tip = css('--tip'), pat = S.cat.pattern, coll = css('--collar'), a1 = css('--a1');
     const dark = '#' + new T3.Color(main).lerp(new T3.Color(strp), .65).getHexString();
@@ -2835,10 +2840,14 @@ setInterval(refresh, 5000);
     [['M22 47Q17 12 25 9Q34 9 52 27Z', 'M26 38Q23 19 28 17Q34 19 43 28Z'], ['M98 47Q103 12 95 9Q86 9 68 27Z', 'M94 38Q97 19 92 17Q86 19 77 28Z']].forEach(([d, pink], i) => { const e = earsG[i], inner = new T3.Group(); e.position.set(X(i ? 83 : 37), Y(36), 0); inner.position.copy(e.position).negate(); e.add(inner); head.add(e);
       fur(inner, [[inflate(d, .26), (x, y, z) => z > 0 && inside(pink, x, y) ? '#ffa3bd' : z < 0 || pat === 'points' ? dark : main, .06]]); });
     fur(head, hp); head.add(mouth);
+    earsG.forEach((e, i) => fur(e.children[0], [[ell(i ? 86 : 34, 28, .2, 2.4, 5, .05), '#fff4ea', .06]]));
+    if ((!L.hat || L.hat === 'none') && !xmas() && !['santa', 'party', 'hat', 'wizard', 'crown', 'crownf'].includes(ac)) fur(head, [-1, 0, 1].map(k => [new T3.ConeGeometry(.11, .42, 10).rotateZ(-k * .5 - .15).translate(k * .17, Y(20) - Math.abs(k) * .05, .35), main, .08]));
+    tongue = orb(head, M('#ff7f9e'), 0, Y(79), 1.13, .09, .12, .045);
 
     // лапки: передние (paws), задние ножки видны, когда котик встаёт
     paws = [47, 73].map(x => { const g = new T3.Group(); g.position.set(X(x), Y(115), .78); body.add(g); const q = ell(60, 120, 0, 11, 7, .32); fur(g, [[q, belly, .05]]); [[0, -.08, .09], [-.15, .05, .045], [0, .1, .045], [.15, .05, .045]].forEach(([a, b, r]) => orb(g, M('#ff9fb5'), a, b, .34, r)); return g; });
     
+    [29, 91].forEach(x => { fur(body, [[ell(x, 118, .66, 10, 6.5, .3), belly, .05]]); [[0, 119.5, .07], [-5, 115.5, .035], [0, 114.5, .035], [5, 115.5, .035]].forEach(([a, b, r]) => orb(body, M('#ff9fb5'), X(x + a), Y(b), .96, r)); });
     arms = [47, 73].map(x => { const g = new T3.Group(); g.position.set(X(x), Y(92), .8); body.add(g); fur(g, [[ell(60, 133, 0, 5, 12, .17), main, .05], [ell(60, 143, .03, 6.5, 6, .2), belly, .05]]); g.children.forEach(m => m.position.y = -.1); return g; });
     const c3 = new T3.CubicBezierCurve3(V(0, 0, 0), V(1, -.13, -.1), V(1.13, .8, .2), V(.63, 1.13, .4));
     tail.position.set(X(82), Y(108), -.4);
@@ -2846,11 +2855,20 @@ setInterval(refresh, 5000);
     const tw = (x, y) => Math.min(1, Math.hypot(x, y) / 1.25);
     fur(tail, [[tg, (x, y) => Math.floor(y / 7) % 2 && pat === 'tabby' ? dark : main, .18, tw], [end, tip, .18, tw]]);
 
+    /* четвероногая поза: ходит, бегает, лежит буханочкой */
+    const back = (x, y, z) => pat === 'tabby' && y < 93 && Math.sin(z * 9) > .55 ? dark : y > 103 ? belly : main;
+    fur(quad, [[ell(60, 94.5, -.35, 19.5, 17, 1.15), back, .12], [ell(60, 97, .45, 16, 16, .5), belly, .14]]);
+    ring(quad, M(coll), 0, 1.12, .55, .62, .065).rotation.x = .75;
+    legs4 = [[-.38, .35], [.38, .35], [-.4, -1.05], [.4, -1.05]].map(([x, z]) => { const g = new T3.Group(); g.position.set(x, .75, z); quad.add(g); fur(g, [[ell(60, 131, 0, 7, 13, .22), main, .07], [ell(60, 141, .08, 8, 5, .28), belly, .05]]); return g; });
+    const up = new T3.TubeGeometry(new T3.CatmullRomCurve3([V(0, 0, 0), V(0, .55, -.5), V(0, 1.25, -.5), V(0, 1.55, -.1)]), 30, .2, 12), top = new T3.SphereGeometry(.22, 14, 10).translate(0, 1.55, -.1), wv = (x, y) => Math.min(1, Math.max(0, y) / 1.5);
+    const tl = new T3.Group(); tl.position.set(0, 1.05, -1.35); quad.add(tl); fur(tl, [[up, main, .15, wv], [top, tip, .15, wv]]);
+
     /* морда: полностью объёмная */
     const eyeCol = (p, k) => css('--' + p + k);
-    eyes = []; happyEyes = []; sleepEyes = [];
+    eyes = []; happyEyes = []; sleepEyes = []; heartEyes = [];
     [[42, 'e', -1], [78, 'f', 1]].forEach(([x, p, s]) => {
       const e = new T3.Group(); e.position.set(X(x), Y(58.5), .99); e.rotation.y = s * .2; e.scale.set(1.27, 1.27, 1.1); head.add(e); eyes.push(e);
+      heartEyes.push(extr(e, B('#ff4f8b'), HEART, 0, .02, .24, 1.35));
       orb(e, M('#2b1b25'), 0, .02, -.035, .39, .435, .12);
       orb(e, B('#ffffff'), 0, 0, 0, .36, .405, .14);
       const ig = new T3.SphereGeometry(1, 32, 24), pos = ig.attributes.position, col = [], c1 = new T3.Color(eyeCol(p, 1)), c2 = new T3.Color(eyeCol(p, 2)), c3e = new T3.Color(eyeCol(p, 3));
@@ -2960,13 +2978,29 @@ if (hat === 'antlers') [-1, 1].forEach(s => { const m = M('#b9804f'); tube(head,
   const zzz = [0, 1, 2].map(() => { const g = new T3.Group(), m = B('#ffffff'); [[0, .1, 0], [0, -.1, 0], [0, 0, .8]].forEach(([x, y, r]) => { const o = add(g, G.box, m, x, y, 0); o.scale.set(r ? .28 : .22, .045, .045); o.rotation.z = r; }); scene.add(g); return g; });
 
   /* ---- анимации: длительность в секундах ---- */
-  const DUR = { stretch: 3.4, sniff: 2.4, shake: 1.3, wave: 2.6, lick: 3.6, yawn: 2.8, tilt: 2.8, knead: 3.2, hop: 1.5, dance: 3.6, yarn: 5, spin: 1.5, wiggle: 2.2, cheer: 2.4 };
-  let act = '', T = 0, clock = 0, nextIdle = 4, joy = 0, fishT = 0, yaw = 0, down = null, lookX = 0, lookY = 0, lookAt = -9;
-  const start = a => { act = a; T = 0; };
+  const DUR = { stretch: 3.4, sniff: 2.4, shake: 1.3, wave: 2.6, lick: 3.6, yawn: 2.8, tilt: 2.8, knead: 3.2, hop: 1.5, dance: 3.6, yarn: 5, spin: 1.5, wiggle: 2.2, cheer: 2.4, blep: 3, kiss: 2.6, shy: 3, love: 3, walk: 9, run: 5, pounce: 4.6, loaf: 8 };
+  const MOVE = { walk: 1, run: 1, pounce: 1, loaf: 1 };
+  let mx = 0, mz = 0, my = 0, step = 0, wasQuad = false, first = true;
+  // где котик и куда смотрит в каждый момент прогулки
+  function path(a, T) {
+    const R = Math.PI / 2, lin = (a0, b0, x0, x1) => x0 + (x1 - x0) * smooth((T - a0) / (b0 - a0));
+    if (a === 'walk') return T < 2 ? { x: lin(0, 2, 0, 1.6), yaw: R, go: 1 } : T < 5.6 ? { x: lin(2.2, 5.6, 1.6, -1.6), yaw: -R, go: 1 } : T < 7.8 ? { x: lin(5.8, 7.8, -1.6, 0), yaw: R, go: 1 } : { x: 0, yaw: 0 };
+    if (a === 'run') { const f = smooth(T / 4.5) * Math.PI * 4; return T < 4.5 ? { x: 1.6 * Math.sin(f), z: .9 * (Math.cos(f) - 1), yaw: Math.atan2(1.6 * Math.cos(f), -.9 * Math.sin(f)), go: 2.2 } : { x: 0, yaw: 0 }; }
+    if (a === 'pounce') {
+      if (T < 1) return { x: lin(0, 1, 0, -1.3), yaw: -R, go: 1.4 };
+      if (T < 2.1) return { x: -1.3, yaw: R, low: .28, wig: Math.sin(T * 22) * .14 };
+      if (T < 2.8) return { x: lin(2.1, 2.8, -1.3, .9), yaw: R, lift: Math.sin((T - 2.1) / .7 * Math.PI) * 1.2, air: 1 };
+      if (T < 3.6) return { x: .9, yaw: R };
+      return { x: lin(3.6, 4.6, .9, 0), yaw: -R, go: 1.4 };
+    }
+    return { x: 0, yaw: .85, low: .5, lay: 1 };
+  }
+  let act = '', T = 0, clock = 0, nextIdle = 2, joy = 0, fishT = 0, yaw = 0, down = null, lookX = 0, lookY = 0, lookAt = -9;
+  const start = a => { act = a; T = 0; kissed = false; };
   const toy = (icon, label, fn) => { const b = h('button', '', icon); b.title = label; b.setAttribute('aria-label', label); b.onclick = () => { if (loving || sleeping) return; fn(); buzz(); }; toys.appendChild(b); };
   toy('🧶', 'Клубок', () => start('yarn'));
   let trickN = 0;
-  toy('🤸', 'Трюк', () => start(['wave', 'dance', 'hop'][trickN++ % 3]));
+  toy('🤸', 'Трюк', () => start(['walk', 'run', 'pounce', 'loaf', 'dance', 'wave', 'hop'][trickN++ % 7]));
   $('feed-btn').addEventListener('click', () => { fishT = 1.2; });
 
   const el = R.domElement, clamp = (v, a = 1) => Math.max(-a, Math.min(a, v));
@@ -2989,7 +3023,7 @@ if (hat === 'antlers') [-1, 1].forEach(s => { const m = M('#b9804f'); tube(head,
   // пружины дают инерцию и мягкий «доворот», как у живого кота
   const SPRING = { hx: [70, 13], hy: [70, 13], hz: [55, 11], rz: [60, 12], tail: [28, 6], ny: [90, 14], a0: [95, 14], a1: [95, 14], o0: [85, 12], o1: [85, 12], p0: [130, 17], p1: [130, 17], ear: [110, 9], sq: [150, 11] }, vel = {};
   let lastIdle = '', flickAt = 4, flick = 0, slowAt = 7, slowT = 0;
-  const pickIdle = () => { const a = ['lick', 'yawn', 'tilt', 'knead', 'wave', 'stretch', 'sniff', 'shake', 'spin', 'wiggle', 'cheer'].filter(x => x !== lastIdle); return lastIdle = a[Math.random() * a.length | 0]; };
+  const pickIdle = () => { if (first) { first = false; return lastIdle = 'walk'; } const a = ['walk', 'walk', 'run', 'pounce', 'loaf', 'lick', 'yawn', 'tilt', 'knead', 'wave', 'stretch', 'sniff', 'shake', 'spin', 'wiggle', 'cheer', 'blep', 'kiss', 'shy', 'love', 'kiss', 'love'].filter(x => x !== lastIdle); return lastIdle = a[Math.random() * a.length | 0]; };
   let petted = 0, px = 0, py = 0;
 area.addEventListener('pointerdown', e => { px = e.clientX; py = e.clientY; });
 area.addEventListener('pointermove', e => {
@@ -3017,7 +3051,7 @@ function frame(ms) {
     if (zz || loving) act = '';
     if (act) { T += dt; if (T > DUR[act]) act = ''; }
     joy = Math.max(0, joy - dt); fishT = Math.max(0, fishT - dt); if (!down) { if (Math.abs(yaw) > 3.15) yaw -= Math.sign(yaw) * 6.2832; yaw *= Math.exp(-dt * 1.5); }
-    if (!act && !zz && !loving && !joy && t > nextIdle) { start(pickIdle()); nextIdle = t + 5 + Math.random() * 6; }
+    if (!act && !zz && !loving && !joy && t > nextIdle) { start(pickIdle()); nextIdle = t + 3 + Math.random() * 3; }
     if (t > glanceAt) { glanceAt = t + 1.5 + Math.random() * 3; glance = (Math.random() - .5) * .7; }
     if (t > blinkAt) { blinkT = .13; blinkAt = t + (Math.random() < .2 ? .28 : 2 + Math.random() * 4); }
     if (t > slowAt) { slowT = 1.4; slowAt = t + 10 + Math.random() * 10; } // медленное моргание: кошачье «люблю»
@@ -3038,7 +3072,7 @@ function frame(ms) {
     if (act === 'knead') { g.p0 = Math.max(0, Math.sin(T * 6)) * k; g.p1 = Math.max(0, -Math.sin(T * 6)) * k; g.hx = .12 * k; g.eye = .07; }
     if (act === 'hop') { const u = clamp((T - .25) / .8); g.hop = u > 0 && u < 1 ? Math.sin(u * Math.PI) * .7 : 0; g.sq = T < .25 || (T > 1.05 && T < 1.25) ? .12 : -.05 * (g.hop > 0); }
     if (act === 'dance') { g.rz = Math.sin(T * 5) * .12 * k; g.hz = -g.rz * 1.6; g.hop = Math.abs(Math.sin(T * 5)) * .1 * k; g.a0 = g.a1 = k; g.o0 = 1.8 + Math.sin(T * 5) * .5; g.o1 = 1.8 - Math.sin(T * 5) * .5; }
-    if (act === 'spin') { const u = Math.min(1, T / DUR.spin); yaw = u * u * (3 - 2 * u) * 6.2832; g.hop = Math.sin(u * Math.PI) * .55; g.a0 = g.a1 = k; g.o0 = g.o1 = 1.9; g.eye = .07; }
+    if (act === 'spin') { const u = Math.min(1, T / DUR.spin); yaw = u * u * (3 - 2 * u) * 6.2832; g.hop = Math.sin(u * Math.PI) * .55; g.sq = u < .14 || u > .86 ? .13 : -.07; g.a0 = g.a1 = k; g.o0 = g.o1 = 1.9; g.eye = .07; }
 if (act === 'wiggle') { g.rz = Math.sin(T * 11) * .08 * k; g.hz = -g.rz; g.sq = -.08 * k; g.hx = .14 * k; g.tail = Math.sin(T * 11) * .6 * k; }
 if (act === 'cheer') { g.hop = Math.abs(Math.sin(T * 6)) * .22 * k; g.a0 = g.a1 = k; g.o0 = g.o1 = 2.3 + Math.sin(T * 12) * .25; g.mouth = .6 * k; g.hz = Math.sin(T * 6) * .1 * k; }
 if (act === 'yarn') {
@@ -3050,6 +3084,14 @@ if (act === 'yarn') {
     if (act === 'stretch') { g.sq = -.09 * k; g.hx = -.22 * k; g.p0 = g.p1 = .25 * k; g.eye = k > .6 ? .07 : g.eye; g.ear = .5 * k; g.tail = .7 * k; }
     if (act === 'sniff') { g.hx = (.2 + Math.sin(T * 17) * .035) * k; g.ny = -.08 * k; g.hy = Math.sin(T * 2.6) * .3 * k; }
     if (act === 'shake') { g.hz = Math.sin(T * 24) * .22 * k; g.eye = .07; g.ear = .4 * k; }
+    if (act === 'loaf' && T > 3) g.eye = .07;
+    if (act === 'blep') { g.hz = .24 * k; g.eye = 1 - .45 * k; g.tail = Math.sin(T * 3) * .5; }
+    if (act === 'shy') { g.a0 = g.a1 = k; g.o0 = g.o1 = -.22; g.hx = .24 * k; g.hz = Math.sin(T * 3) * .12 * k; g.eye = .07; g.ear = .7 * k; }
+    if (act === 'love') { g.hz = Math.sin(T * 4) * .16 * k; g.rz = -g.hz * .4; g.hop = Math.abs(Math.sin(T * 4)) * .14 * k; g.tail = Math.sin(T * 8) * .5; }
+    if (act === 'kiss') {
+      const send_ = T > 1.1; g.a1 = k; g.o1 = send_ ? 1.9 : -.3; g.hz = -.14 * k; g.hx = send_ ? -.12 * k : .1 * k; g.eye = .07; g.mouth = send_ ? 0 : .35;
+      if (send_ && !kissed) { kissed = true; const r = area.getBoundingClientRect(); hearts(r.left + r.width / 2, r.top + r.height * .5, 9, ['💋', '💗', '💕']); say('Лови поцелуйчик 💋'); }
+    }
     if (joy) { g.hz = .2 * Math.min(1, joy * 2); g.hx = .08; g.tail = Math.sin(t * 7) * .4; }
     if (loving) { g.rz = Math.sin(t * 3) * .09; g.hz = -g.rz * 1.5; g.hop = Math.abs(Math.sin(t * 6)) * .15; g.a0 = g.a1 = 1; g.o0 = 1.9 + Math.sin(t * 6) * .3; g.o1 = 1.9 - Math.sin(t * 6) * .3; }
     if (zz) Object.assign(g, { hx: .17 + Math.sin(t * 1.3) * .03, hy: .12, hz: .13, ny: -.11, eye: .07, ear: .5, tail: -.5 });
@@ -3066,13 +3108,35 @@ const sp = SPRING[n];
     }
     const happy = !zz && (joy > 0 || loving), breathe = zz ? Math.sin(t * 1.3) * .028 : (Math.pow((Math.sin(t * 1.9) + 1) / 2, 1.6) - .4) * .034; // вдох быстрее выдоха
 
-    quad.visible = false; sit.visible = true;
+    const four = !!MOVE[act], m = four ? path(act, T) : { x: 0, yaw: 0 };
+    if (four !== wasQuad) { wasQuad = four; vel.sq = (vel.sq || 0) + 1.8; }
+    quad.visible = four; sit.visible = !four;
     cat.position.set(0, P.hop, 0); cat.rotation.y = yaw + Math.sin(t * .4) * .08;
     cat.scale.set(1 + P.sq * .6, 1 - P.sq, 1 + P.sq * .6);
     sit.rotation.z = P.rz; sit.scale.set(1 - breathe * .3, 1 + breathe, 1);
-    neckG.position.set(-P.rz * 1.4, 1.4 + P.ny + breathe * 1.2, 0); neckG.rotation.set(P.hx, P.hy, P.hz); neckG.scale.setScalar(1.09);
+    neckG.position.set(-P.rz * 1.4, 1.4 + P.ny + breathe * 1.2, 0); neckG.rotation.set(P.hx, P.hy, P.hz); neckG.scale.setScalar(1.1);
+    tm.value = t % 628;
+    if (tongue) { tongue.visible = act === 'blep' && !zz; tongue.scale.y = .12 * k; tongue.position.y = Y(79) - .05 * k; }
+    heartEyes.forEach(o => { o.visible = act === 'love' && !zz; o.scale.setScalar(1.35 * k * (1 + Math.sin(t * 9) * .1)); });
+    shade.scale.set(4.4 - P.hop * 1.6, .55 - P.hop * .2, 1); shade.material.opacity = 1 - Math.min(.6, P.hop);
     paws.forEach((p, i) => { p.position.y = Y(115) + P['p' + i] * .24; p.visible = P['a' + i] < .03; });
-    arms.forEach((a, i) => { const u = P['a' + i]; a.visible = u >= .03; a.rotation.set((act === 'lick' ? -2.5 : -.6) * u, 0, (i ? 1 : -1) * P['o' + i] * u); });
+    arms.forEach((a, i) => { const u = P['a' + i]; a.visible = u >= .03; a.rotation.set((({ lick: -2.5, shy: -2.7, kiss: T < 1.1 ? -2.5 : -1 })[act] || -.6) * u, 0, (i ? 1 : -1) * P['o' + i] * u); });
+    const ease = 1 - Math.exp(-dt * 10);
+    mx += ((m.x || 0) - mx) * ease; mz += ((m.z || 0) - mz) * ease;
+    my += (((m.yaw - my + Math.PI * 3) % (Math.PI * 2)) - Math.PI) * ease;
+    cat.position.x = mx; cat.position.z = mz;
+    if (four) {
+      step += dt * 9 * (m.go || 0);
+      const bob = m.go ? Math.abs(Math.sin(step)) * .09 * m.go : 0, low = m.low || 0;
+      cat.position.y += (m.lift || 0) + bob;
+      cat.rotation.y = yaw + my + (m.wig || 0);
+      quad.position.y = -low + breathe * .5; quad.rotation.x = m.air ? -.18 * Math.cos((T - 2.1) / .7 * Math.PI) : 0;
+      legs4.forEach((l, i) => { l.rotation.x = m.air ? (i < 2 ? -1 : 1) : m.go ? Math.sin(step + (i === 1 || i === 2 ? Math.PI : 0)) * .65 : 0; l.scale.y = m.lay ? .25 : 1 - low * .7; l.position.y = m.lay ? .62 : .75; });
+      neckG.position.set(0, 1.45 - low + breathe + bob * .3, .3); neckG.scale.setScalar(.98);
+      neckG.rotation.set(P.hx * .5, -my * .5 + (m.lay ? Math.sin(t * .8) * .25 : 0), m.go ? Math.sin(step) * .05 : P.hz);
+      if (act === 'pounce') { yarn.visible = T < 4; yarn.position.set(T < 2.7 ? 1.9 : 1.9 + smooth(T - 2.7) * 2.2, .27, .2); yarn.rotation.z = -yarn.position.x * 3; }
+    } else quad.position.y = 0;
+    shade.position.set(mx, 0, mz + .5);
     hue.sway.set(P.tail * .5, Math.abs(P.tail) * .08);
     tail.rotation.z = P.tail * .12;
 
@@ -3568,6 +3632,34 @@ document.getElementById('dk-btn').onclick = () => {
   call({ op: 'state' });
   timer = setInterval(() => { if (!box.isConnected) clearInterval(timer); else if (!busy && !document.hidden) call({ op: 'state' }); }, 1800);
 };
+</script>
+<style>
+.heart{animation:fly2 1.7s cubic-bezier(.2,.7,.4,1) both}
+@keyframes fly2{0%{transform:scale(0);opacity:0}15%{transform:scale(1.35) rotate(-12deg);opacity:1}55%{transform:translate(calc(var(--dx)*.9),-90px) rotate(14deg)}100%{transform:translate(calc(var(--dx)*.4),-180px) scale(.7) rotate(-10deg);opacity:0}}
+.bubble.show{animation:boing .6s cubic-bezier(.3,1.6,.5,1)}
+@keyframes boing{0%{scale:.3;rotate:-7deg}60%{scale:1.08;rotate:3deg}100%{scale:1;rotate:0deg}}
+.modal.show .sheet>*{animation:rise2 .5s .08s both}.modal.show .sheet>:nth-child(n+3){animation-delay:.16s}
+@keyframes rise2{from{opacity:0;translate:0 16px}}
+.love-note{margin-top:14px;padding:16px;border-radius:6px 18px 18px 18px;background:#fff7f9;color:#5b2a40;text-align:left;font:italic 16px/1.55 Georgia,serif;min-height:104px;cursor:pointer}
+.love-note small{display:block;margin-top:8px;text-align:right;font-size:12px;opacity:.6}
+@media(prefers-reduced-motion:reduce){.heart,.bubble.show,.modal.show .sheet>*{animation-duration:.01s}}
+</style>
+<script>
+(() => {
+  const HI = [[5, 'Ты не спишь? Я бы сейчас укрыл тебя и обнял.'], [12, 'Доброе утро, солнышко.'], [18, 'Как проходит твой день, моя хорошая?'], [23, 'Добрый вечер, родная.'], [24, 'Уже поздно, малышка.']];
+  const TXT = ['Я снова поймал себя на том, что улыбаюсь, думая о тебе.', 'Если сегодня будет тяжело, помни: я на твоей стороне.', 'Мне нравится, что у меня есть ты. Правда, очень.', 'Твой смех — мой любимый звук.', 'Поешь, пожалуйста, что-нибудь вкусное. Я волнуюсь.', 'Ты красивая даже когда сонная и лохматая. Особенно тогда.', 'Я хочу ещё тысячу обычных дней с тобой.', 'Не нужно быть идеальной. Мне нужна ты.', 'Спасибо, что выбрала меня.', 'Держи невидимые обнимашки. Видимые отдам при встрече.', 'С 29 октября у меня стало на одну большую радость больше.', 'Ты мой самый любимый человек, чтобы рассказывать всякую ерунду.', 'Я горжусь тобой, даже если ты сегодня просто отдыхала.', 'Напиши мне, когда прочтёшь. Я соскучился.', 'Котика я посадил тут, чтобы он присматривал за тобой, пока меня нет.', 'С тобой даже молчать уютно.', 'Пей водичку и не мёрзни, это приказ с любовью.', 'Я бы выбрал тебя снова.', 'В новый год я хочу войти, держа тебя за руку.', 'Ты делаешь мой мир теплее.'];
+  const card = document.querySelector('.cat-area').closest('.card'), note = h('div', 'love-note'), text = h('span'), sign = h('small', '', 'твой ♡ коснись, напишу ещё');
+  note.append(text, sign); card.appendChild(note);
+  let n = 0, timer;
+  const write = () => {
+    const now = kyivNow(), msg = [...HI.find(x => now.hour < x[0])[1] + ' ' + TXT[(now.dayNumber * 3 + n) % TXT.length]];
+    let i = 0; clearInterval(timer); text.textContent = '';
+    timer = setInterval(() => { text.textContent += msg[i++] || ''; if (i >= msg.length) clearInterval(timer); }, 32);
+  };
+  note.onclick = e => { n++; write(); hearts(e.clientX, e.clientY, 5); };
+  new IntersectionObserver((a, o) => { if (a[0].isIntersecting) { write(); o.disconnect(); } }).observe(note);
+  document.addEventListener('click', e => { const b = e.target.closest('button'); if (b) b.animate([{ scale: .9 }, { scale: 1.07 }, { scale: 1 }], { duration: 380, easing: 'ease-out' }); }, true);
+})();
 </script>
 </body>
 </html>
